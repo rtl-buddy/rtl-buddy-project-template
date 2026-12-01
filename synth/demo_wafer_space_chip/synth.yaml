@@ -1,0 +1,78 @@
+rtl-buddy-filetype: synth_config
+
+# Synthesis of the wafer.space example chip, one run per slot and library set:
+# demo_wafer_space_chip_<slot>_<5v|3v3>. The slot is a define; the library
+# set is the model (../../design/demo_wafer_space_chip/models.yaml) and the
+# platform. The pads, SRAMs and ID cells are blackboxes; lib-paths gives the
+# backend their timing.
+#
+# Every run is reglvl 1000: none can run before `./download_pdk.sh` has
+# fetched the PDK. Invoke directly, e.g.
+#
+#   rb synth demo_wafer_space_chip_0p5x0p5_5v -c synth/demo_wafer_space_chip/synth.yaml
+#
+# See ../../pnr/demo_wafer_space_chip/README.md.
+syntheses:
+  - &chip_5v
+    name: "demo_wafer_space_chip_0p5x0p5_5v"
+    desc: "wafer.space example chip, slot 0p5x0p5, foundry 5 V library set"
+    model: "demo_wafer_space_chip_5v"
+    model_path: "../../design/demo_wafer_space_chip/models.yaml"
+    tool: "yosys"
+    platform: "gf180mcu_5v_tt"
+    constraints: "chip_top.sdc"
+    defines: {SLOT_0P5X0P5: 1}
+    lib-paths:
+      - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib"
+      - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_ip_sram/lib/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_5v00.lib"
+      - &lib_qrcode "../../design/demo_wafer_space_chip/ip/gf180mcu_ws_ip__qrcode_id/lib/gf180mcu_ws_ip__qrcode_id.lib"
+      - &lib_shuttle "../../design/demo_wafer_space_chip/ip/gf180mcu_ws_ip__shuttle_id/lib/gf180mcu_ws_ip__shuttle_id.lib"
+      - &lib_project "../../design/demo_wafer_space_chip/ip/gf180mcu_ws_ip__project_id/lib/gf180mcu_ws_ip__project_id.lib"
+      - &lib_marker "../../design/demo_wafer_space_chip/ip/gf180mcu_ws_ip__marker/lib/gf180mcu_ws_ip__marker.lib"
+      - &lib_logo "../../design/demo_wafer_space_chip/ip/gf180mcu_ws_ip__logo/lib/gf180mcu_ws_ip__logo.lib"
+    reglvl: 1000
+
+  - &chip_3v3
+    <<: *chip_5v
+    name: "demo_wafer_space_chip_0p5x0p5_3v3"
+    desc: "wafer.space example chip, slot 0p5x0p5, community 3.3 V library set"
+    model: "demo_wafer_space_chip_3v3"
+    platform: "gf180mcu_3v3_tt"
+    lib-paths:
+      - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_io/lib/gf180mcu_ocd_io__tt_025C_3v30.lib"
+      - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_ip_sram/lib/gf180mcu_ocd_ip_sram__sram512x8m8wm1__tt_025C_3v30.lib"
+      - *lib_qrcode
+      - *lib_shuttle
+      - *lib_project
+      - *lib_marker
+      - *lib_logo
+
+  - <<: *chip_5v
+    name: "demo_wafer_space_chip_0p5x1_5v"
+    desc: "wafer.space example chip, slot 0p5x1, foundry 5 V library set"
+    defines: {SLOT_0P5X1: 1}
+
+  - <<: *chip_3v3
+    name: "demo_wafer_space_chip_0p5x1_3v3"
+    desc: "wafer.space example chip, slot 0p5x1, community 3.3 V library set"
+    defines: {SLOT_0P5X1: 1}
+
+  - <<: *chip_5v
+    name: "demo_wafer_space_chip_1x0p5_5v"
+    desc: "wafer.space example chip, slot 1x0p5, foundry 5 V library set"
+    defines: {SLOT_1X0P5: 1}
+
+  - <<: *chip_3v3
+    name: "demo_wafer_space_chip_1x0p5_3v3"
+    desc: "wafer.space example chip, slot 1x0p5, community 3.3 V library set"
+    defines: {SLOT_1X0P5: 1}
+
+  - <<: *chip_5v
+    name: "demo_wafer_space_chip_1x1_5v"
+    desc: "wafer.space example chip, slot 1x1, foundry 5 V library set"
+    defines: {SLOT_1X1: 1}
+
+  - <<: *chip_3v3
+    name: "demo_wafer_space_chip_1x1_3v3"
+    desc: "wafer.space example chip, slot 1x1, community 3.3 V library set"
+    defines: {SLOT_1X1: 1}

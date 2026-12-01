@@ -1,0 +1,16 @@
+rtl-buddy-filetype: model_config
+
+# The wafer.space example chip: pad ring, two SRAMs, a counter core and the
+# wafer.space ID cells. One model per library set; the slot is a synthesis
+# define (see ../../synth/demo_wafer_space_chip/synth.yaml).
+models:
+  - name: "demo_wafer_space_chip_5v"
+    desc: "wafer.space example chip, foundry 5 V pads and SRAMs"
+    filelist: ["-F demo_wafer_space_chip_5v.f"]
+    top: "chip_top"
+
+  - name: "demo_wafer_space_chip_3v3"
+    desc: "wafer.space example chip, community 3.3 V pads and SRAMs, separate IO supplies"
+    filelist: ["-F demo_wafer_space_chip_3v3.f"]
+    top: "chip_top"
+    graph: false
