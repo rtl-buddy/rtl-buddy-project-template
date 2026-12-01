@@ -82,6 +82,11 @@ cfg-rtl-builder:
           -o simv
         run-time: *vrl_run_time
       # coverage-mode for merged coverage collection and HTML export
+      # Needs Verilator 5.054 or later: from 5.054 `--coverage-line` covers
+      # basic blocks only and the `if`/`else` and `?:` branch points come
+      # from `--coverage-branch`, which 5.052 and earlier reject. On an
+      # older Verilator drop `--coverage-branch`; `--coverage-line` then
+      # records the branch points itself.
       cov:
         compile-time: >-
           --binary --timescale 1ns/10ps
@@ -92,6 +97,7 @@ cfg-rtl-builder:
           --x-assign 1
           --assert
           --assert-case
+          --coverage-branch
           --coverage-expr
           --coverage-expr-max 256
           --coverage-line

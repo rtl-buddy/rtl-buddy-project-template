@@ -506,8 +506,9 @@ into a Coverview zip for the browser dashboard.
 ### How it is wired
 
 - **Builder mode**: `-M cov` selects the `cov` block in
-  `cfg-rtl-builder` (extra `--coverage-line/-toggle/-expr/-user`
-  flags).
+  `cfg-rtl-builder` (extra `--coverage-line/-branch/-toggle/-expr/-user`
+  flags). `--coverage-branch` needs Verilator 5.054 or later; see the
+  comment on the `cov` block in `root_config.yaml`.
 - **Per-regression merge**: `--coverage-merge` collects coverage
   across the whole regression into `cov_dir/coverage_merged.{dat,info}`.
 - **HTML export**: `--coverage-html` runs LCOV → `coverage_merge.html`.
