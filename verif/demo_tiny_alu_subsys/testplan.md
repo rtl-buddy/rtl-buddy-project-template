@@ -22,9 +22,18 @@ burst, and `status.FIFO_EMPTY=1` is observed after drain.
 
 ## Clock domains exercised
 
-- `apb_clk = 4 ns` (APB bus + CSR block)
+- `apb_clk = 10 ns` (APB bus + CSR block)
 - `cclk    = 6 ns` (demo_tiny_alu_subsys_compute + alu)
 
-The ratio is incommensurate so CDC corners (`ip_cdc_handshake` for
-command and result, `ip_cdc_sync` for SRC/empty/full, `ip_async_fifo`
-for streaming) are exercised across many phase relationships.
+These are the periods
+[`synth/demo_tiny_alu_subsys/constraints.sdc`](../../synth/demo_tiny_alu_subsys/constraints.sdc)
+declares, so a SAIF captured from this suite drives
+[`power/demo_tiny_alu_subsys/power.yaml`](../../power/demo_tiny_alu_subsys/power.yaml)
+at the clock rates the power analysis costs the clock networks at. A
+testbench clock faster than the SDC's fails a SAIF power run.
+
+The two periods are asymmetric and not integer-related (5:3), so the
+CDC paths (`ip_cdc_handshake` for command and result, `ip_cdc_sync` for
+SRC/empty/full, `ip_async_fifo` for streaming) see a cclk edge at five
+different offsets from the preceding apb_clk edge (0, 2, 4, 6 and 8 ns),
+repeating every 30 ns.

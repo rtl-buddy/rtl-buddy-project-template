@@ -59,6 +59,7 @@ naming convention surfaces the category in the directory name:
 | `demo_abv_basic`    | Saturating up-counter with a bound SVA checker for `rb fpv` (bmc-proves no-overflow, cover-reaches saturation); also the `rb mut` reference block | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_basic.md)), [`spec/demo_abv/`](spec/demo_abv/), [`fpv/demo_abv/demo_abv_basic/`](fpv/demo_abv/demo_abv_basic/) |
 | `demo_abv_features`   | Assertion-Based Verification end-to-end — testbench-side SVA via `rb test` + `rb fpv` reporting **COI**, **dead-assume**, and slang-fronted **vacuity** (`1/2 vacuous`) on a tiny saturating counter | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_features.md)), [`spec/demo_abv/`](spec/demo_abv/), [`verif/demo_abv/demo_abv_features/`](verif/demo_abv/demo_abv_features/), [`fpv/demo_abv/demo_abv_features/`](fpv/demo_abv/demo_abv_features/) |
 | `demo_abv_induction`  | BMC-vs-induction teaching block — a wrapping counter whose `cnt != 26` is true but not inductive (passes BMC, fails `prove`), with the inductive-invariant fix `cnt <= 5`; rides in regression via `xfail_strict` | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_induction.md)), [`spec/demo_abv/`](spec/demo_abv/), [`fpv/demo_abv/demo_abv_induction/`](fpv/demo_abv/demo_abv_induction/) |
+| `demo_elab_guard`     | Elaboration-time parameter guard (`$fatal` in a generate-if) and its negative control: a test that builds the bad value and must fail to compile with the guard's message (`xfail_stage: compile`) | [`design/demo_elab_guard/`](design/demo_elab_guard/), [`verif/demo_elab_guard/`](verif/demo_elab_guard/) |
 | `demo_axi_2x2`        | Minimal 2×2 AXI4 crossbar demo with directed traffic, waveform-friendly back-pressure, and profiler-ready AXI bundle metadata | [`design/demo_axi_2x2/`](design/demo_axi_2x2/), [`verif/demo_axi_2x2/`](verif/demo_axi_2x2/) |
 
 ### Third-party IP
@@ -155,6 +156,7 @@ uv run rb skill install --project
 │   ├── demo_cdc_src_sync/  # demo — source-synchronous CDC reference (internal-pin clock forwarding)
 │   ├── demo_abv_basic/   # demo — saturating counter exercised by `rb fpv`
 │   ├── demo_abv_features/  # demo — ABV end-to-end (SVA in `rb test` + slang-fronted `rb fpv` vacuity)
+│   ├── demo_elab_guard/    # demo — ring-buffer index with an elaboration-time DEPTH guard
 │   └── demo_pulp_platform_axi/  # third-party — filelists + Verilator waivers for the vendored AXI IP
 ├── spec/
 │   ├── apb/  ip_cdc_sync/  ip_cdc_handshake/  ip_async_fifo/   # base IP specs
@@ -172,6 +174,7 @@ uv run rb skill install --project
 │   ├── demo_tiny_alu_subsys/     # demo — system-level multi-clock APB suite
 │   ├── demo_cdc_src_sync/  # demo — propagation test through the A→B→C chain
 │   ├── demo_abv_features/  # demo — testbench-side SVA for ABV (`rb test` --assert)
+│   ├── demo_elab_guard/    # demo — guard test + `xfail_stage: compile` negative control
 │   ├── demo_pulp_platform_axi/  # third-party — pulp-platform AXI directed + elaboration tests
 │   └── demo_axi_2x2/       # demo — directed 2x2 AXI traffic testbench
 ├── synth/
@@ -376,6 +379,12 @@ work to a regression.
   full assertions. `-M reg` strips trace for speed. `-M cov` adds
   Verilator coverage. Modes are defined in
   [`root_config.yaml`](root_config.yaml).
+- **Expected failures**: `xfail` / `xfail_strict` with `xfail_match`
+  mark a negative control, whose expected failure reads `XFAIL` and
+  passes the regression. A compile failure is excused only with
+  `xfail_stage: compile`;
+  [`verif/demo_elab_guard/`](verif/demo_elab_guard/) shows one, a build
+  that must fail on its elaboration-time parameter guard.
 
 ### Try it
 
@@ -398,6 +407,9 @@ work to a regression.
 # AXI traffic demo — directed 2x2 crossbar traffic
 (cd verif/demo_axi_2x2 && uv run rb test basic_traffic)
 
+# elaboration guard — a PASS and an expected compile failure (XFAIL)
+(cd verif/demo_elab_guard && uv run rb test)
+
 # regression-mode run for speed
 (cd verif/demo_tiny_alu && uv run rb -M reg test random)
 ```
@@ -419,7 +431,7 @@ output for CI.
 - **Top-level config**: [`regression.yaml`](regression.yaml) lists
   each suite's `tests.yaml`, covering the 4 base-IP suites plus the
   `demo_tiny_alu`, `demo_tiny_alu_cocotb`, `demo_tiny_alu_sc`,
-  `demo_tiny_alu_subsys`, `demo_cdc_src_sync`,
+  `demo_tiny_alu_subsys`, `demo_elab_guard`, `demo_cdc_src_sync`,
   `demo_pulp_platform_axi`, and `demo_axi_2x2` demos.
 - **Reglvl gating**: each test in `tests.yaml` has a `reglvl`
   (0 = always run, larger = deferred tiers, 10000 = disabled).
