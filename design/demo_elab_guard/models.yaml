@@ -1,0 +1,11 @@
+rtl-buddy-filetype: model_config
+
+# One model: the guarded ring-buffer index. Its DEPTH is set by the
+# testbench that instantiates it, so the good build and the bad one in
+# verif/demo_elab_guard/tests.yaml share this model and differ only in a
+# plusdefine.
+models:
+  - name: "demo_elab_guard"
+    desc: "Ring-buffer index with an elaboration-time DEPTH guard ($fatal in a generate-if)"
+    filelist:
+      - "demo_elab_guard.sv"
