@@ -8,8 +8,10 @@ rtl-buddy-filetype: reg_config
 # Regression-level tiers (per-test `reglvl` in each tests.yaml; `-l N` runs
 # reglvl <= N, default 0):
 #   reglvl 0     — must-run sanity tier. Pure-Verilator, dependency-light
-#                  (leaf IP, demo_tiny_alu, one SystemC cosim test). Run on
-#                  every push by .github/workflows/verilator.yml (`-l 0`).
+#                  (leaf IP, demo_tiny_alu, one SystemC cosim test, and the
+#                  demo_elab_guard pair whose negative control passes as
+#                  XFAIL). Run on every push by
+#                  .github/workflows/verilator.yml (`-l 0`).
 #   reglvl 1000  — deferred tier: heavier / extra-toolchain suites (cocotb,
 #                  pulp-platform AXI, ABV, demo_tiny_alu_subsys, demo_axi_2x2).
 #                  Run nightly via .github/workflows/nightly.yml (`-l 1000`).
@@ -29,6 +31,7 @@ test-configs:
   - "verif/demo_tiny_alu_cocotb/tests.yaml"
   - "verif/demo_tiny_alu_sc/tests.yaml"
   - "verif/demo_tiny_alu_subsys/tests.yaml"
+  - "verif/demo_elab_guard/tests.yaml"
   - "verif/demo_cdc_src_sync/tests.yaml"
   - "verif/demo_pulp_platform_axi/tests.yaml"
   - "verif/demo_abv/demo_abv_features/tests.yaml"

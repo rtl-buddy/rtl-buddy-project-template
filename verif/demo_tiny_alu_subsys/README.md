@@ -1,9 +1,18 @@
 # `verif/demo_tiny_alu_subsys/` — System-Level Suite
 
 System-level verification of the multi-clock ALU accelerator. Drives
-the APB host stub against `demo_tiny_alu_subsys_top` over two incommensurate
-clocks (`apb_clk = 4 ns`, `cclk = 6 ns`) and scoreboards every result
-against an inline SV reference that mirrors the sandbox alu spec.
+the APB host stub against `demo_tiny_alu_subsys_top` over two asynchronous
+clocks (`apb_clk = 10 ns`, `cclk = 6 ns`, not integer-related) and
+scoreboards every result against an inline SV reference that mirrors the
+sandbox alu spec.
+
+The periods are the ones
+[`synth/demo_tiny_alu_subsys/constraints.sdc`](../../synth/demo_tiny_alu_subsys/constraints.sdc)
+declares. Keep them in step: the `csr_smoke` trace is the SAIF behind
+the activity-driven runs in
+[`power/demo_tiny_alu_subsys/power.yaml`](../../power/demo_tiny_alu_subsys/power.yaml),
+and `rb power` fails a SAIF run whose clock is faster than its SDC
+clock (`activity.clock-rate-check`).
 
 ## Why this suite exists
 

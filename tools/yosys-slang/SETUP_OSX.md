@@ -19,29 +19,29 @@ this plugin.
 
 ## Which repo / branch to build
 
-| Use case | Repo + branch |
-|---|---|
-| `rb synth` with `frontend: slang`, `rb cdc` (no FPV) | povik upstream `master` — sufficient for general SV-2017. |
-| `rb fpv` with `frontend: slang` (vacuity covers, `\|->`, etc.) | **[rtl-buddy/yosys-slang](https://github.com/rtl-buddy/yosys-slang) branch `rtl-buddy`** until [povik/yosys-slang#317](https://github.com/povik/yosys-slang/pull/317) lands upstream. Three commits ahead of povik master: the SVA-rebase work + a stale-test fix + a `disable iff` regression fix. Passes 46/46 ctest. |
+Build the **[rtl-buddy/yosys-slang](https://github.com/rtl-buddy/yosys-slang)
+branch `rtl-buddy-sv-elab`**, the branch
+[rtl-buddy-tools](https://github.com/rtl-buddy/rtl-buddy-tools) pins
+(`make yosys-slang`). It is the sv-elab revision Yosys 0.71 builds in,
+plus the property flow `rb fpv` needs: sequences (`##N`, `##[m:n]`,
+sequence `and`/`or`), `|->`, `|=>` and `disable iff`.
 
-When in doubt, **build the rtl-buddy fork's `rtl-buddy` branch** — it's a
-strict superset of povik master for SV-2017 elaboration and additionally
-unlocks `rb fpv`'s `|->` lowering. The rtl-buddy fork tracks
-[rtl-buddy/yosys-slang#1](https://github.com/rtl-buddy/yosys-slang/issues/1)
-as its vendoring status; once povik upstream merges the SVA work, the
-fork will fast-forward and this doc switches back to upstream.
+Yosys 0.71 already contains yosys-slang as its built-in `sv-elab`
+frontend, which rejects several of those constructs. Loaded as a plugin,
+the `rtl-buddy-sv-elab` build replaces it, so the plugin is what
+`frontend: slang` runs for both `rb synth` and `rb fpv`.
 
 ## Prerequisites
 
-Build [Yosys (rtl-buddy fork)](../yosys/SETUP_OSX.md) first — yosys-slang
-links against the same Yosys it'll be loaded into. The `Yosys`
+Build [Yosys (rtl-buddy fork, `rtl-buddy-0.71`)](../yosys/SETUP_OSX.md)
+first — yosys-slang links against the same Yosys it'll be loaded into. The `Yosys`
 binary, `yosys-config` script, and Yosys headers all need to be on
 `PATH` / discoverable.
 
 Xcode command-line tools and Homebrew packages from the Yosys build
 cover most of what's needed. Slang itself (the C++ parser library)
 ships as a yosys-slang submodule, so no separate slang install is
-required — but you'll need `cmake` and a recent `clang` (15+) for the
+required — but you'll need `cmake` and a recent `clang` (17+) for the
 slang sub-build:
 
 ```bash
@@ -50,20 +50,10 @@ brew install cmake llvm
 
 ## Clone
 
-The slang library is a submodule, so clone with `--recursive`.
-
-For the rtl-buddy fork (recommended — covers both synth and FPV):
+The slang library is a submodule, so clone with `--recursive`:
 
 ```bash
-git clone --recursive https://github.com/rtl-buddy/yosys-slang.git
-cd yosys-slang
-git checkout rtl-buddy
-```
-
-Or povik upstream (sufficient for synth-only / CDC use):
-
-```bash
-git clone --recursive https://github.com/povik/yosys-slang.git
+git clone --recursive -b rtl-buddy-sv-elab https://github.com/rtl-buddy/yosys-slang.git
 cd yosys-slang
 ```
 
@@ -75,14 +65,17 @@ git submodule update --init --recursive
 
 ## Build
 
+Build against the `yosys-config` of the Yosys you run:
+
 ```bash
-make -j$(sysctl -n hw.logicalcpu)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DYOSYS_CONFIG="$(command -v yosys-config)"
+cmake --build build -j$(sysctl -n hw.logicalcpu)
 ```
 
-The build invokes CMake on the slang submodule first (~3–8 min on an
-M-series Mac), then compiles the yosys-slang glue (~30 s). Output
-lands at `build/slang.so` — the plugin file rtl_buddy points at via
-`opts.plugin-path`.
+The slang sub-build takes ~3–8 min on an M-series Mac, then the
+yosys-slang glue ~30 s. Output lands at `build/slang.so` — the plugin
+file rtl_buddy points at via `opts.plugin-path`.
 
 ## Install (where to put `slang.so`)
 
@@ -125,15 +118,15 @@ containing `root_config.yaml`):
 ### Option B — system install via Yosys's plugin dir
 
 ```bash
-sudo make install
+cmake --install build
 ```
 
-This copies `slang.so` into `$(yosys-config --datdir)/plugins/`
-(typically `/usr/local/share/yosys/plugins/slang.so`). Then in
-`root_config.yaml`:
+This copies `slang.so` into `$(yosys-config --datdir)/plugins/` — with
+the `~/.local` Yosys install above, `~/.local/share/yosys/plugins/slang.so`.
+Then in `root_config.yaml`, with the path written out in full:
 
 ```yaml
-      plugin-path: "/usr/local/share/yosys/plugins/slang.so"
+      plugin-path: "/Users/<you>/.local/share/yosys/plugins/slang.so"
 ```
 
 The plugin path is still required even with a system install — Yosys
@@ -161,22 +154,22 @@ End-to-end smoke through `rb synth` against this template's tiny ALU:
 
 ```bash
 uv run rb synth demo_tiny_alu_synth_generic -c synth/demo_tiny_alu/synth.yaml
-# Expected: PASS, ~274 gates (vs ~287 with the default verilog frontend —
-# slight difference is expected from slang's eager vs yosys's lazy
-# elaboration on the same RTL).
+# Expected: PASS, ~311 gates (vs ~306 with the default verilog frontend —
+# the two frontends elaborate the same RTL slightly differently).
 ```
 
 End-to-end smoke through `rb fpv` (requires the rtl-buddy fork's
-`rtl-buddy` branch — see "Which repo / branch to build" above):
+`rtl-buddy-sv-elab` branch — see "Which repo / branch to build" above):
 
 ```bash
 cd fpv/demo_abv/demo_abv_features
 uv run rb fpv demo_abv_features_vacuity
-# Expected: PASS, COI: 100% (13/13), Vacuity: 1/2 vacuous.
+# Expected: PASS, COI: 92% (11/12), Vacuity: 1/2 vacuous.
 # The 1/2-vacuous signal comes from the deliberately-vacuous `1'b0 |-> …`
 # property in demo_abv_features_props_slang.sv. If you see
-# `unsupported SVA feature`, you're on povik master — check out the
-# `rtl-buddy` branch of the rtl-buddy fork and rebuild.
+# `unsupported SVA feature`, the plugin is not loaded (Yosys's built-in
+# sv-elab ran) or is another build — check out the `rtl-buddy-sv-elab`
+# branch of the rtl-buddy fork, rebuild, and check `plugin-path`.
 ```
 
 ## Notes
@@ -186,11 +179,12 @@ uv run rb fpv demo_abv_features_vacuity
   much faster — slang is incrementally compilable.
 - ABI compatibility: yosys-slang's `slang.so` is built against the
   Yosys headers from the build environment. If you upgrade Yosys, you
-  may need to `make clean && make` in yosys-slang too. Mismatched ABI
+  need to rebuild yosys-slang from a clean `build/` too. Mismatched ABI
   manifests as a load-time symbol error.
-- `make install` requires `sudo` because it writes to
-  `/usr/local/share/yosys/plugins/`. Skip it if you prefer the build-tree
-  path approach (Option A).
+- `cmake --install build` writes to the plugin directory of the Yosys
+  the plugin was configured against, and needs `sudo` only if that Yosys
+  is installed in a root-owned prefix such as `/usr/local`. Skip it if
+  you prefer the build-tree path approach (Option A).
 - The cdc side (`rb cdc` with `frontend: "slang"` on a `cdc.yaml`
   analysis) does **not** use this plugin. `rb cdc` invokes
   `rtl-buddy-cdc lint --frontend slang`, which uses pyslang directly

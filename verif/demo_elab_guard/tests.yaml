@@ -1,0 +1,38 @@
+rtl-buddy-filetype: test_config
+
+# An elaboration-time parameter guard and the negative control that keeps it
+# honest. See README.md for when to use the pattern.
+
+testbenches:
+  - name: "tb_demo_elab_guard"
+    toplevel: "tb_demo_elab_guard"
+    filelist:
+      - "tb_demo_elab_guard.sv"
+
+tests:
+  # Positive: DEPTH = 8 elaborates, and the index counts and wraps.
+  - name: "basic"
+    desc: "DEPTH=8 (a power of two) elaborates; idx counts 0..7, wraps, and holds"
+    reglvl: 0
+    model: "demo_elab_guard"
+    model_path: "../../design/demo_elab_guard/models.yaml"
+    testbench: "tb_demo_elab_guard"
+
+  # Negative control: DEPTH = 6 must be rejected by the guard while the design
+  # elaborates. `xfail_stage: compile` says the expected failure is the
+  # compile, not a simulation verdict; `xfail_match` is searched in the
+  # compiler's first error line and must name the guard, so a compile that
+  # breaks for any other reason (a typo, a missing file) still FAILs.
+  # `xfail_strict: true` turns a build that unexpectedly succeeds (the guard
+  # was deleted or weakened) into a failure too, so the regression notices.
+  - name: "bad_depth_neg"
+    desc: "DEPTH=6 must fail elaboration with the guard's $fatal message"
+    reglvl: 0
+    model: "demo_elab_guard"
+    model_path: "../../design/demo_elab_guard/models.yaml"
+    testbench: "tb_demo_elab_guard"
+    plusdefines:
+      BAD_DEPTH: null
+    xfail_strict: true
+    xfail_stage: compile
+    xfail_match: "DEPTH must be a power of two"

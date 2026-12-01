@@ -1,7 +1,8 @@
 // demo_tiny_alu_subsys system-level testbench.
 //
-// Two clocks: apb_clk = 4 ns, cclk = 6 ns. APB host stub drives ctrl/op/a/b
-// or fifo_push registers depending on +TEST=. Inline SV reference mirrors
+// Two clocks: apb_clk = 10 ns, cclk = 6 ns, the periods
+// synth/demo_tiny_alu_subsys/constraints.sdc declares. APB host stub drives
+// ctrl/op/a/b or fifo_push registers depending on +TEST=. Inline SV reference mirrors
 // the sandbox alu spec; per-cycle the latched result.Y/flags is compared
 // against the reference. Each accepted command is logged to txn.log for
 // post-run replay through spec/demo_tiny_alu_subsys/demo_tiny_alu_subsys_model.py.
@@ -319,8 +320,14 @@ module tb_top;
     $finish(0);
   end
 
-  // 4 ns apb_clk, 6 ns cclk → asymmetric, deliberately incommensurate
-  always #2ns apb_clk = ~apb_clk;
+  // 10 ns apb_clk, 6 ns cclk: the periods constraints.sdc declares, so a SAIF
+  // captured here has the clock rates `rb power` costs the clock networks at
+  // (it fails a run whose trace clock is faster than the SDC's). The two are
+  // asymmetric and not integer-related (5:3): the phase of a cclk edge
+  // against the preceding apb_clk edge steps through five offsets (0, 2, 4,
+  // 6 and 8 ns) every 30 ns, so the CDC paths see more than one alignment,
+  // including a coincident one.
+  always #5ns apb_clk = ~apb_clk;
   always #3ns cclk    = ~cclk;
 
 endmodule

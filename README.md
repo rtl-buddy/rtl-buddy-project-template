@@ -60,6 +60,7 @@ naming convention surfaces the category in the directory name:
 | `demo_abv_basic`    | Saturating up-counter with a bound SVA checker for `rb fpv` (bmc-proves no-overflow, cover-reaches saturation); also the `rb mut` reference block | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_basic.md)), [`spec/demo_abv/`](spec/demo_abv/), [`fpv/demo_abv/demo_abv_basic/`](fpv/demo_abv/demo_abv_basic/) |
 | `demo_abv_features`   | Assertion-Based Verification end-to-end — testbench-side SVA via `rb test` + `rb fpv` reporting **COI**, **dead-assume**, and slang-fronted **vacuity** (`1/2 vacuous`) on a tiny saturating counter | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_features.md)), [`spec/demo_abv/`](spec/demo_abv/), [`verif/demo_abv/demo_abv_features/`](verif/demo_abv/demo_abv_features/), [`fpv/demo_abv/demo_abv_features/`](fpv/demo_abv/demo_abv_features/) |
 | `demo_abv_induction`  | BMC-vs-induction teaching block — a wrapping counter whose `cnt != 26` is true but not inductive (passes BMC, fails `prove`), with the inductive-invariant fix `cnt <= 5`; rides in regression via `xfail_strict` | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_induction.md)), [`spec/demo_abv/`](spec/demo_abv/), [`fpv/demo_abv/demo_abv_induction/`](fpv/demo_abv/demo_abv_induction/) |
+| `demo_elab_guard`     | Elaboration-time parameter guard (`$fatal` in a generate-if) and its negative control: a test that builds the bad value and must fail to compile with the guard's message (`xfail_stage: compile`) | [`design/demo_elab_guard/`](design/demo_elab_guard/), [`verif/demo_elab_guard/`](verif/demo_elab_guard/) |
 | `demo_axi_2x2`        | Minimal 2×2 AXI4 crossbar demo with directed traffic, waveform-friendly back-pressure, and profiler-ready AXI bundle metadata | [`design/demo_axi_2x2/`](design/demo_axi_2x2/), [`verif/demo_axi_2x2/`](verif/demo_axi_2x2/) |
 
 ### Third-party IP
@@ -107,8 +108,8 @@ External prerequisites:
 - `lcov` for LCOV/HTML coverage export — `brew install lcov` on macOS; `apt-get install lcov` on Debian/Ubuntu (needed for the `--coverage-html` step of `rb -M cov regression`)
 - `coverview` (Antmicro) for the Coverview package path — see [`coverview.md`](coverview.md)
 - Verible — deployed by [rtl-buddy-tools](https://github.com/rtl-buddy/rtl-buddy-tools) (`make verible`: bazel source build on macOS, prebuilt static release binary on Linux — one pinned version everywhere; optional, for `rb verible …`)
-- Yosys — build the [rtl-buddy fork](https://github.com/rtl-buddy/yosys) onto `PATH` (optional, for `rb synth …`); macOS notes in [`tools/yosys/SETUP_OSX.md`](tools/yosys/SETUP_OSX.md)
-- yosys-slang — build the yosys-slang plugin (optional; required for any synth or FPV analysis that sets `frontend: "slang"`). Use povik's [yosys-slang](https://github.com/povik/yosys-slang) for synth-only; use the [rtl-buddy fork's `rtl-buddy` branch](https://github.com/rtl-buddy/yosys-slang/tree/rtl-buddy) for `rb fpv` with concurrent SVA (`|->`, `|=>`) until [povik/yosys-slang#317](https://github.com/povik/yosys-slang/pull/317) merges upstream. macOS notes in [`tools/yosys-slang/SETUP_OSX.md`](tools/yosys-slang/SETUP_OSX.md).
+- Yosys — build the `rtl-buddy-0.71` branch of the [rtl-buddy fork](https://github.com/rtl-buddy/yosys) onto `PATH` (optional, for `rb synth …`); [rtl-buddy-tools](https://github.com/rtl-buddy/rtl-buddy-tools) builds it at a pinned revision (`make yosys`), macOS notes in [`tools/yosys/SETUP_OSX.md`](tools/yosys/SETUP_OSX.md)
+- yosys-slang — build the [rtl-buddy fork's `rtl-buddy-sv-elab` branch](https://github.com/rtl-buddy/yosys-slang/tree/rtl-buddy-sv-elab) as a plugin against that Yosys (optional; required for any synth or FPV analysis that sets `frontend: "slang"`, and it adds the concurrent SVA (`|->`, `|=>`, sequences, `disable iff`) `rb fpv` needs, which Yosys 0.71's built-in slang frontend rejects). rtl-buddy-tools builds it too (`make yosys-slang`); macOS notes in [`tools/yosys-slang/SETUP_OSX.md`](tools/yosys-slang/SETUP_OSX.md).
 - OpenROAD — build from source onto `PATH` (optional, for downstream P&R; macOS notes in [`tools/openroad/SETUP_OSX.md`](tools/openroad/SETUP_OSX.md))
 - Surfer — build from the [rtl-buddy fork](https://github.com/rtl-buddy/surfer) onto `PATH` (optional, for `rb wave` and headless waveform capture)
 - SymbiYosys (`sby`) plus a solver such as `yices`, `z3`, or `boolector` — required to run `demo_abv_basic`, `demo_abv_features`, and any `rb fpv …` suites; macOS: `brew install yices2` covers the solver, see [the FPV concept doc](https://rtl-buddy.github.io/rtl_buddy/latest/concepts/fpv/) for sby install. The `demo_abv_features` slang-fronted vacuity variant additionally needs the rtl-buddy/yosys-slang fork built per [`tools/yosys-slang/SETUP_OSX.md`](tools/yosys-slang/SETUP_OSX.md)
@@ -157,6 +158,7 @@ uv run rb skill install --project
 │   ├── demo_cdc_src_sync/  # demo — source-synchronous CDC reference (internal-pin clock forwarding)
 │   ├── demo_abv_basic/   # demo — saturating counter exercised by `rb fpv`
 │   ├── demo_abv_features/  # demo — ABV end-to-end (SVA in `rb test` + slang-fronted `rb fpv` vacuity)
+│   ├── demo_elab_guard/    # demo — ring-buffer index with an elaboration-time DEPTH guard
 │   ├── demo_wafer_space_chip/ # demo — wafer.space GF180MCU chip: RTL, slot defines, ID and logo cells
 │   └── demo_pulp_platform_axi/  # third-party — filelists + Verilator waivers for the vendored AXI IP
 ├── spec/
@@ -175,6 +177,7 @@ uv run rb skill install --project
 │   ├── demo_tiny_alu_subsys/     # demo — system-level multi-clock APB suite
 │   ├── demo_cdc_src_sync/  # demo — propagation test through the A→B→C chain
 │   ├── demo_abv_features/  # demo — testbench-side SVA for ABV (`rb test` --assert)
+│   ├── demo_elab_guard/    # demo — guard test + `xfail_stage: compile` negative control
 │   ├── demo_pulp_platform_axi/  # third-party — pulp-platform AXI directed + elaboration tests
 │   ├── demo_axi_2x2/       # demo — directed 2x2 AXI traffic testbench
 │   └── demo_wafer_space_chip/ # demo — wafer.space chip counter test, RTL and gate level (cocotb, Icarus)
@@ -386,6 +389,12 @@ work to a regression.
   full assertions. `-M reg` strips trace for speed. `-M cov` adds
   Verilator coverage. Modes are defined in
   [`root_config.yaml`](root_config.yaml).
+- **Expected failures**: `xfail` / `xfail_strict` with `xfail_match`
+  mark a negative control, whose expected failure reads `XFAIL` and
+  passes the regression. A compile failure is excused only with
+  `xfail_stage: compile`;
+  [`verif/demo_elab_guard/`](verif/demo_elab_guard/) shows one, a build
+  that must fail on its elaboration-time parameter guard.
 
 ### Try it
 
@@ -408,6 +417,9 @@ work to a regression.
 # AXI traffic demo — directed 2x2 crossbar traffic
 (cd verif/demo_axi_2x2 && uv run rb test basic_traffic)
 
+# elaboration guard — a PASS and an expected compile failure (XFAIL)
+(cd verif/demo_elab_guard && uv run rb test)
+
 # regression-mode run for speed
 (cd verif/demo_tiny_alu && uv run rb -M reg test random)
 ```
@@ -429,7 +441,7 @@ output for CI.
 - **Top-level config**: [`regression.yaml`](regression.yaml) lists
   each suite's `tests.yaml`, covering the 4 base-IP suites plus the
   `demo_tiny_alu`, `demo_tiny_alu_cocotb`, `demo_tiny_alu_sc`,
-  `demo_tiny_alu_subsys`, `demo_cdc_src_sync`,
+  `demo_tiny_alu_subsys`, `demo_elab_guard`, `demo_cdc_src_sync`,
   `demo_pulp_platform_axi`, and `demo_axi_2x2` demos.
 - **Reglvl gating**: each test in `tests.yaml` has a `reglvl`
   (0 = always run, larger = deferred tiers, 10000 = disabled).
@@ -504,8 +516,9 @@ into a Coverview zip for the browser dashboard.
 ### How it is wired
 
 - **Builder mode**: `-M cov` selects the `cov` block in
-  `cfg-rtl-builder` (extra `--coverage-line/-toggle/-expr/-user`
-  flags).
+  `cfg-rtl-builder` (extra `--coverage-line/-branch/-toggle/-expr/-user`
+  flags). `--coverage-branch` needs Verilator 5.054 or later; see the
+  comment on the `cov` block in `root_config.yaml`.
 - **Per-regression merge**: `--coverage-merge` collects coverage
   across the whole regression into `cov_dir/coverage_merged.{dat,info}`.
 - **HTML export**: `--coverage-html` runs LCOV → `coverage_merge.html`.

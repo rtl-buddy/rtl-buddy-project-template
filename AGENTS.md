@@ -24,7 +24,8 @@ Blocks shipped with this template fall into four categories. Preserve this categ
   `demo_tiny_alu_subsys`, `demo_tiny_alu_subsys_hier`,
   `demo_tiny_alu_subsys_mc`, `demo_tiny_alu_subsys_asap7`,
   `demo_wafer_space_chip`, `demo_cdc_src_sync`, the grouped
-  `demo_abv` family, `demo_axi_2x2`, and `demo_pulp_platform_axi`).
+  `demo_abv` family, `demo_elab_guard`, `demo_axi_2x2`, and
+  `demo_pulp_platform_axi`).
   Safe to delete when starting a new project, after removing their
   regression/config references. `demo_tiny_alu_subsys_hier` is not a
   separate design — it is a second set of flow configs over
@@ -81,6 +82,7 @@ design/demo_tiny_alu/                    # primary leaf demo design
 verif/demo_tiny_alu*/                    # SV, cocotb, and SystemC peer suites
 design/icarus_smoke/                     # minimal design for the Icarus smoke suite
 verif/icarus_smoke/                      # minimal Icarus builder-selection example
+verif/demo_elab_guard/                   # elaboration-time parameter guard + its `xfail_stage: compile` negative control
 .github/workflows/icarus.yml             # dedicated Icarus CI coverage
 .github/workflows/xezim.yml              # dedicated xezim CI coverage (builds xezim from source, cached per tag)
 lint/cdc/cdc.yaml                        # CDC analyses, including slang and blackbox examples
