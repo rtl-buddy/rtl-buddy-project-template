@@ -50,6 +50,15 @@ runs:
       default-static-prob: 0.5
     reglvl: 1000
 
+  # The two SAIF runs read the csr_smoke trace. Capture it first:
+  #   (cd verif/demo_tiny_alu_subsys && rb -M debug test csr_smoke)
+  #   D=verif/demo_tiny_alu_subsys/artefacts/csr_smoke
+  #   rb saif $D/dump.fst $D/dump.saif
+  # rb power costs each SDC clock's network at the SDC period and checks the
+  # SAIF's clock rates against it (`activity.clock-rate-check`, default
+  # `fail-above`: a trace clock faster than the SDC's fails the run). That is
+  # why verif/demo_tiny_alu_subsys/tb_top.sv drives apb_clk and cclk at the
+  # 10 ns and 6 ns that constraints.sdc declares; change them together.
   - name: "demo_tiny_alu_subsys_power_saif"
     desc: "Dynamic-mode power driven by SAIF captured from csr_smoke simulation"
     tool: "openroad"
