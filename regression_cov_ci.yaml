@@ -11,7 +11,7 @@ rtl-buddy-filetype: reg_config
 # `demo_tiny_alu` is the right exerciser: four tests (basic, ops_sweep,
 # flags, random) on one model/testbench, so a single DUT's per-test
 # coverage gets *merged* — the exact path the job validates — at full
-# instrumentation fidelity (expr/line/toggle/user, see root_config.yaml's
+# instrumentation fidelity (branch/expr/line/toggle/user, see root_config.yaml's
 # `cov` builder mode) while staying fast and dependency-light (pure
 # Verilator; no SystemC / cocotb / vendored AXI submodules).
 #

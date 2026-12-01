@@ -20,9 +20,8 @@ jobs:
   verilator-full:
     runs-on: ubuntu-latest
     container:
-      # Keep in step with verilator-test in verilator.yml. The coverage job
-      # there is deliberately a release behind — see the comment on it.
-      image: verilator/verilator:v5.050
+      # Keep in step with verilator-test in verilator.yml.
+      image: verilator/verilator:v5.054
 
     steps:
       - uses: actions/checkout@v4
