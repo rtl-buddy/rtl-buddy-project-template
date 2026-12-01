@@ -55,6 +55,7 @@ naming convention surfaces the category in the directory name:
 | `demo_tiny_alu_subsys_hier` | The same design on **sky130hd**, hardened hierarchically: two partitions placed and routed on their own, then assembled at the top beside a real OpenRAM SRAM macro, with a PDN and `gds-mode: strict` | [`synth/demo_tiny_alu_subsys_hier/`](synth/demo_tiny_alu_subsys_hier/), [`pnr/demo_tiny_alu_subsys_hier/`](pnr/demo_tiny_alu_subsys_hier/) ([walk-through](pnr/demo_tiny_alu_subsys_hier/README.md)), [`power/demo_tiny_alu_subsys_hier/`](power/demo_tiny_alu_subsys_hier/) |
 | `demo_tiny_alu_subsys_mc` | The flat sky130hd netlist placed, routed and signed off at three corners (`tt`, `ss`, `ff`) in one run: an SDC mode per corner, a per-corner `lib-paths` map for the SRAM, and a `signoff:` block gating setup at `ss`, hold at `ff` and routing DRC | [`pnr/demo_tiny_alu_subsys_mc/`](pnr/demo_tiny_alu_subsys_mc/) ([walk-through](pnr/demo_tiny_alu_subsys_mc/README.md)) |
 | `demo_tiny_alu_subsys_asap7` | The compute partition on **ASAP7** (predictive 7nm), straight from an OpenROAD-flow-scripts platform: the four platform Tcl hooks, wire RC, taps/endcaps, and post-CTS setup repair compared on an over-constrained clock, and power on its split-Liberty corner | [`synth/demo_tiny_alu_subsys_asap7/`](synth/demo_tiny_alu_subsys_asap7/), [`pnr/demo_tiny_alu_subsys_asap7/`](pnr/demo_tiny_alu_subsys_asap7/), [`power/demo_tiny_alu_subsys_asap7/`](power/demo_tiny_alu_subsys_asap7/) ([walk-through](pnr/demo_tiny_alu_subsys_asap7/README.md)) |
+| `demo_wafer_space_chip` | wafer.space's GF180MCU example chip (a counter and two SRAMs behind an IO pad ring) from RTL to a GDS that wafer.space's precheck accepts, for every slot and both library sets: pad ring, seal ring, metal fill, `rb signoff` with KLayout DRC, Magic DRC, LVS and the precheck, and the counter test on the RTL and the routed netlist | [`design/demo_wafer_space_chip/`](design/demo_wafer_space_chip/), [`synth/demo_wafer_space_chip/`](synth/demo_wafer_space_chip/), [`pnr/demo_wafer_space_chip/`](pnr/demo_wafer_space_chip/) ([walk-through](pnr/demo_wafer_space_chip/README.md)), [`signoff/demo_wafer_space_chip/`](signoff/demo_wafer_space_chip/), [`verif/demo_wafer_space_chip/`](verif/demo_wafer_space_chip/) |
 | `demo_cdc_src_sync`   | Source-synchronous chain (A→B0/B1→C0/C1) exercising internal-pin `create_generated_clock` for SoC-scope CDC | [`design/demo_cdc_src_sync/`](design/demo_cdc_src_sync/), [`spec/demo_cdc_src_sync/`](spec/demo_cdc_src_sync/), [`verif/demo_cdc_src_sync/`](verif/demo_cdc_src_sync/) |
 | `demo_abv_basic`    | Saturating up-counter with a bound SVA checker for `rb fpv` (bmc-proves no-overflow, cover-reaches saturation); also the `rb mut` reference block | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_basic.md)), [`spec/demo_abv/`](spec/demo_abv/), [`fpv/demo_abv/demo_abv_basic/`](fpv/demo_abv/demo_abv_basic/) |
 | `demo_abv_features`   | Assertion-Based Verification end-to-end — testbench-side SVA via `rb test` + `rb fpv` reporting **COI**, **dead-assume**, and slang-fronted **vacuity** (`1/2 vacuous`) on a tiny saturating counter | [`design/demo_abv/`](design/demo_abv/) ([detail](design/demo_abv/demo_abv_features.md)), [`spec/demo_abv/`](spec/demo_abv/), [`verif/demo_abv/demo_abv_features/`](verif/demo_abv/demo_abv_features/), [`fpv/demo_abv/demo_abv_features/`](fpv/demo_abv/demo_abv_features/) |
@@ -155,6 +156,7 @@ uv run rb skill install --project
 │   ├── demo_cdc_src_sync/  # demo — source-synchronous CDC reference (internal-pin clock forwarding)
 │   ├── demo_abv_basic/   # demo — saturating counter exercised by `rb fpv`
 │   ├── demo_abv_features/  # demo — ABV end-to-end (SVA in `rb test` + slang-fronted `rb fpv` vacuity)
+│   ├── demo_wafer_space_chip/ # demo — wafer.space GF180MCU chip: RTL, slot defines, ID and logo cells
 │   └── demo_pulp_platform_axi/  # third-party — filelists + Verilator waivers for the vendored AXI IP
 ├── spec/
 │   ├── apb/  ip_cdc_sync/  ip_cdc_handshake/  ip_async_fifo/   # base IP specs
@@ -173,12 +175,14 @@ uv run rb skill install --project
 │   ├── demo_cdc_src_sync/  # demo — propagation test through the A→B→C chain
 │   ├── demo_abv_features/  # demo — testbench-side SVA for ABV (`rb test` --assert)
 │   ├── demo_pulp_platform_axi/  # third-party — pulp-platform AXI directed + elaboration tests
-│   └── demo_axi_2x2/       # demo — directed 2x2 AXI traffic testbench
+│   ├── demo_axi_2x2/       # demo — directed 2x2 AXI traffic testbench
+│   └── demo_wafer_space_chip/ # demo — wafer.space chip counter test, RTL and gate level (cocotb, Icarus)
 ├── synth/
 │   ├── demo_tiny_alu/       # demo — Yosys synth of the ALU leaf (generic + Nangate45)
 │   ├── demo_tiny_alu_subsys/     # demo — Yosys synth of the system block (generic + Nangate45)
 │   ├── demo_tiny_alu_subsys_hier/ # demo — sky130hd: flat, two partitions, and the assembly
 │   ├── demo_tiny_alu_subsys_asap7/ # demo — ASAP7 compute partition + download_pdk.sh
+│   ├── demo_wafer_space_chip/ # demo — wafer.space chip per slot and library set + download_pdk.sh
 │   └── demo_cdc_src_sync/  # demo — Yosys synth of the source-sync chain
 ├── power/
 │   ├── demo_tiny_alu_subsys/     # demo — `rb power` runs (static / synthetic / SAIF / post-P&R);
@@ -191,8 +195,13 @@ uv run rb skill install --project
 │   ├── demo_tiny_alu_subsys_mc/  # demo — sky130hd multi-corner P&R with signoff gates (see its README)
 │   ├── demo_tiny_alu_subsys_asap7/ # demo — ASAP7 flat P&R from an ORFS platform (see its README)
 │   ├── demo_synth_macro/         # demo — sky130hd hard macro hardened and placed in a top; run hooks
+│   ├── demo_wafer_space_chip/    # demo — wafer.space GF180MCU chip with pad ring, seal ring and fill (see its README)
+│   ├── gf180mcu/                 # gf180mcu hooks: PDN, wire RC, tracks, taps + seal ring script
 │   ├── sky130hd/                 # sky130hd hooks: pdn.tcl (top) + pdn_block.tcl (block) + tapcell.tcl (row cuts)
 │   └── asap7/                    # asap7 hooks: pdn.tcl + tapcell.tcl (ORFS, filled in)
+├── signoff/
+│   ├── demo_wafer_space_chip/    # demo — `rb signoff` of the wafer.space chip, precheck included
+│   └── gf180mcu/                 # gf180mcu Magic rc file + wafer.space precheck wrapper
 ├── fpv/
 │   ├── demo_abv_basic/   # demo — `rb fpv` saturating counter (bmc + cover)
 │   └── demo_abv_features/  # demo — slang-fronted `|->` properties exercising vacuity / COI / dead-assume
@@ -1079,6 +1088,26 @@ read that one corner.
 
 ASAP7 is BSD-3-Clause (ASU/ARM), packaged by The OpenROAD Project in ORFS
 (BSD-3-Clause).
+
+### A wafer.space chip on GF180MCU
+
+[`pnr/demo_wafer_space_chip/`](pnr/demo_wafer_space_chip/) is the example chip of wafer.space's [gf180mcu project template](https://github.com/wafer-space/gf180mcu-project-template): a counter and two SRAMs behind a ring of IO pads, with wafer.space's ID cells and logo. rtl_buddy takes it from RTL to a GDS with seal ring and metal fill that wafer.space's [precheck](https://github.com/wafer-space/gf180mcu-precheck) accepts, checks it with `rb signoff`, and simulates the routed netlist.
+
+Each run is named `demo_wafer_space_chip_<slot>_<set>`. The slot is one of wafer.space's die sizes (`0p5x0p5`, `0p5x1`, `1x0p5`, `1x1`). The library set is `5v` (the foundry's 5 V cells, pads and SRAM) or `3v3` (the community 3.3 V cells, pads and SRAM). Synthesis, P&R and sign-off use the same name.
+
+You need Yosys, OpenROAD, KLayout, Magic, Netgen and Icarus Verilog on `PATH`, and for the precheck a checkout of wafer.space's precheck in `WS_PRECHECK` with a Python environment for it (see the walk-through). In order:
+
+```bash
+./synth/demo_wafer_space_chip/download_pdk.sh          # gf180mcuD into pdk/gf180mcu
+run=demo_wafer_space_chip_0p5x0p5_5v
+uv run rb synth $run -c synth/demo_wafer_space_chip/synth.yaml
+uv run rb pnr $run -c pnr/demo_wafer_space_chip/pnr.yaml -l 1000 --gds
+export WS_PRECHECK=/path/to/gf180mcu-precheck
+(cd signoff/demo_wafer_space_chip && uv run rb signoff $run -l 1000 --dispatch slurm)
+(cd verif/demo_wafer_space_chip && uv run rb test counter_0p5x0p5_5v_rtl counter_0p5x0p5_5v_gl)
+```
+
+The chip is done when `rb pnr` reports a complete GDS with the seal ring and fill added, `rb signoff` passes (KLayout DRC, antenna and density clean, LVS clean, and the precheck passing with and without `--cob`), and the counter test passes on the RTL and the routed netlist. The GDS is `pnr/demo_wafer_space_chip/artefacts/<run>/chip_top.gds`. [`pnr/demo_wafer_space_chip/README.md`](pnr/demo_wafer_space_chip/README.md) has the details and the attribution.
 
 ---
 

@@ -1,0 +1,210 @@
+rtl-buddy-filetype: signoff_config
+
+# Sign-off of the wafer.space example chip, one run per slot and library set of
+# ../../pnr/demo_wafer_space_chip/pnr.yaml; run `rb pnr <run> -c ... --gds` first.
+#
+# Every run checks the GDS with the gf180mcu PDK entry's KLayout DRC, antenna and
+# density decks, Magic DRC and LVS (see `signoff-tools` in ../../root_config.yaml),
+# then with wafer.space's own precheck for both packagings (`precheck` and, for
+# Chip-On-Board, `precheck-cob`). The precheck is ../gf180mcu/precheck.sh; set
+# WS_PRECHECK to its checkout first. wafer.space reports Magic DRC without failing
+# on it, so here it is advisory too.
+#
+#   rb signoff demo_wafer_space_chip_0p5x0p5_5v -l 1000 --dispatch slurm
+#   rb signoff demo_wafer_space_chip_0p5x0p5_5v -l 1000 --check lvs
+runs:
+  - name: "demo_wafer_space_chip_0p5x0p5_5v"
+    desc: "Sign-off of the 0p5x0p5 slot, 5v library set"
+    pnr: "demo_wafer_space_chip_0p5x0p5_5v"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: &advisory [magic-drc]
+    lvs: &lvs
+      # Several supply pads share each supply net.
+      extract-unique: notopports
+      # Metal only: the layout has no devices in them to extract.
+      ignore-cells: [gf180mcu_ws_ip__qrcode_id, gf180mcu_ws_ip__shuttle_id, gf180mcu_ws_ip__project_id, gf180mcu_ws_ip__marker, gf180mcu_ws_ip__logo]
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 0p5x0p5 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 0p5x0p5 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_0p5x0p5_3v3"
+    desc: "Sign-off of the 0p5x0p5 slot, 3v3 library set"
+    pnr: "demo_wafer_space_chip_0p5x0p5_3v3"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 0p5x0p5 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 0p5x0p5 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_0p5x1_5v"
+    desc: "Sign-off of the 0p5x1 slot, 5v library set"
+    pnr: "demo_wafer_space_chip_0p5x1_5v"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 0p5x1 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 0p5x1 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_0p5x1_3v3"
+    desc: "Sign-off of the 0p5x1 slot, 3v3 library set"
+    pnr: "demo_wafer_space_chip_0p5x1_3v3"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 0p5x1 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 0p5x1 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_1x0p5_5v"
+    desc: "Sign-off of the 1x0p5 slot, 5v library set"
+    pnr: "demo_wafer_space_chip_1x0p5_5v"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 1x0p5 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 1x0p5 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_1x0p5_3v3"
+    desc: "Sign-off of the 1x0p5 slot, 3v3 library set"
+    pnr: "demo_wafer_space_chip_1x0p5_3v3"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 1x0p5 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 1x0p5 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "02:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "04:00:00"}
+        lvs: {mem: 32G, time: "04:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "04:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "04:00:00"}
+
+  - name: "demo_wafer_space_chip_1x1_5v"
+    desc: "Sign-off of the 1x1 slot, 5v library set"
+    pnr: "demo_wafer_space_chip_1x1_5v"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 1x1 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 1x1 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "04:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "08:00:00"}
+        lvs: {mem: 32G, time: "08:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "08:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "08:00:00"}
+
+  - name: "demo_wafer_space_chip_1x1_3v3"
+    desc: "Sign-off of the 1x1 slot, 3v3 library set"
+    pnr: "demo_wafer_space_chip_1x1_3v3"
+    pnr-path: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+    reglvl: 1000
+    advisory: *advisory
+    lvs: *lvs
+    external:
+      precheck:
+        command: "./precheck.sh {gds} {top} 1x1 {check_dir} {cpus}"
+        cwd: "../gf180mcu"
+      precheck-cob:
+        command: "./precheck.sh {gds} {top} 1x1 {check_dir} {cpus} --cob"
+        cwd: "../gf180mcu"
+    resources:
+      cpus: 4
+      mem: 16G
+      time: "04:00:00"
+      checks:
+        klayout-drc: {cpus: 16, mem: 64G, time: "08:00:00"}
+        lvs: {mem: 32G, time: "08:00:00"}
+        precheck: {cpus: 16, mem: 64G, time: "08:00:00"}
+        precheck-cob: {cpus: 16, mem: 64G, time: "08:00:00"}

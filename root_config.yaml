@@ -630,6 +630,46 @@ cfg-pdks:
       script: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/scripts/fill_all.rb"
       defines:
         Metal2_ignore_active: true
+    # `rb signoff`: KLayout DRC, antenna and density with the decks and options the
+    # wafer.space precheck uses, Magic DRC, and LVS of the whole chip, pads and SRAMs
+    # included.
+    signoff-tools:
+      env:
+        PDK: "gf180mcuD"
+      klayout: &gf180mcu_klayout_decks
+        drc:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "all,-antenna,-density,-cup"}
+          cpus-define: threads
+        antenna:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "antenna"}
+          cpus-define: threads
+        density:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "density"}
+          cpus-define: threads
+      # The PDK's rc file finds the PDK through PDK_ROOT; this one sets it to pdk/gf180mcu.
+      # flatglob is the precheck's list: the pads' contacts and the SRAMs' cells
+      # are checked flat.
+      magic: &gf180mcu_magic
+        rcfile: "signoff/gf180mcu/gf180mcuD.magicrc"
+        flatglob: ["*_CDNS_*", "COMP_FILL", "COMP_fill_cell", "POLY2_FILL", "Poly2_fill_cell", "*$$*", "M1_N*", "M1_P*", "M2_M1*", "M3_M2*", "nmos_5p0*", "nmos_1p2*", "pmos_5p0*", "pmos_1p2*", "via1_*", "ypass_gate*", "G_ring_*", "dcap_103*", "din_*", "mux821_*", "rdummy_*", "pmoscap_*", "xdec_*", "ypredec*", "xpredec*", "prexdec_*", "xdec8_*", "xdec16_*", "xdec32_*", "sa_*"]
+      # The SRAM's SPICE names its transistors pfet_06v0 and nfet_06v0, which
+      # extraction never produces, so LVS takes the SRAM as a black box from its LEF.
+      lvs:
+        setup: "pdk/gf180mcu/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl"
+        spice:
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
+        abstract-cells: ["^gf180mcu_fd_ip_sram__"]
+    # Cell models for the gate-level models in design/demo_wafer_space_chip/models.yaml.
+    sim-models:
+      files:
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v"
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v"
+      defines: {FUNCTIONAL: null}
+      power-defines: {USE_POWER_PINS: null}
 
   - name: "gf180mcu_3v3"
     site: "unithd"
@@ -694,6 +734,26 @@ cfg-pdks:
       script: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/scripts/fill_all.rb"
       defines:
         Metal2_ignore_active: true
+    # `rb signoff`: KLayout DRC, antenna and density with the decks and options the
+    # wafer.space precheck uses, Magic DRC, and LVS of the whole chip, pads and SRAMs
+    # included.
+    signoff-tools:
+      env:
+        PDK: "gf180mcuD"
+      klayout: *gf180mcu_klayout_decks
+      magic: *gf180mcu_magic
+      lvs:
+        setup: "pdk/gf180mcu/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl"
+        spice:
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/spice/gf180mcu_as_sc_mcu7t3v3.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_io/spice/gf180mcu_ocd_io.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_ip_sram/spice/gf180mcu_ocd_ip_sram__sram512x8m8wm1.spice"
+    # Cell models for the gate-level models in design/demo_wafer_space_chip/models.yaml.
+    sim-models:
+      files:
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/verilog/gf180mcu_as_sc_mcu7t3v3.v"
+      defines: {FUNCTIONAL: null}
+      power-defines: {USE_POWER_PINS: null}
 
 # Synth platforms — name + PDK + corner. Referenced by `platform:` in synth.yaml.
 cfg-synth-platforms:

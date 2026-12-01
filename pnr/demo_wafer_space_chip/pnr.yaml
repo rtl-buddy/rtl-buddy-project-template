@@ -36,8 +36,8 @@ runs:
         - {instance: "project_id", location: [175.6, 26], orientation: R0}
         - {instance: "marker", location: [1655, 2250], orientation: R0}
         - {instance: "wafer_space_logo", location: [26, 2361.75], orientation: R0}
-        - {instance: "i_chip_core/sram_0", location: [490, 500], orientation: R0}
-        - {instance: "i_chip_core/sram_1", location: [970, 500], orientation: R270}
+        - {instance: "i_chip_core.sram_0", location: [490, 500], orientation: R0}
+        - {instance: "i_chip_core.sram_1", location: [970, 500], orientation: R270}
       pad-ring:
         south:
           - "clk_pad"
@@ -172,8 +172,8 @@ runs:
         - {instance: "project_id", location: [175.6, 26], orientation: R0}
         - {instance: "marker", location: [1655, 4841], orientation: R0}
         - {instance: "wafer_space_logo", location: [26, 4952.75], orientation: R0}
-        - {instance: "i_chip_core/sram_0", location: [490, 500], orientation: R0}
-        - {instance: "i_chip_core/sram_1", location: [970, 500], orientation: R270}
+        - {instance: "i_chip_core.sram_0", location: [490, 500], orientation: R0}
+        - {instance: "i_chip_core.sram_1", location: [970, 500], orientation: R270}
       pad-ring:
         south:
           - "clk_pad"
@@ -272,8 +272,8 @@ runs:
         - {instance: "project_id", location: [175.6, 26], orientation: R0}
         - {instance: "marker", location: [3651, 2250], orientation: R0}
         - {instance: "wafer_space_logo", location: [26, 2361.75], orientation: R0}
-        - {instance: "i_chip_core/sram_0", location: [490, 500], orientation: R0}
-        - {instance: "i_chip_core/sram_1", location: [970, 500], orientation: R270}
+        - {instance: "i_chip_core.sram_0", location: [490, 500], orientation: R0}
+        - {instance: "i_chip_core.sram_1", location: [970, 500], orientation: R270}
       pad-ring:
         south:
           - "clk_pad"
@@ -372,8 +372,8 @@ runs:
         - {instance: "project_id", location: [175.6, 26], orientation: R0}
         - {instance: "marker", location: [3651, 4841], orientation: R0}
         - {instance: "wafer_space_logo", location: [26, 4952.75], orientation: R0}
-        - {instance: "i_chip_core/sram_0", location: [490, 500], orientation: R0}
-        - {instance: "i_chip_core/sram_1", location: [970, 500], orientation: R270}
+        - {instance: "i_chip_core.sram_0", location: [490, 500], orientation: R0}
+        - {instance: "i_chip_core.sram_1", location: [970, 500], orientation: R270}
       pad-ring:
         south:
           - "clk_pad"

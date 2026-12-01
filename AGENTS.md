@@ -23,7 +23,7 @@ Blocks shipped with this template fall into four categories. Preserve this categ
   `demo_tiny_alu_cocotb`, `demo_tiny_alu_sc`,
   `demo_tiny_alu_subsys`, `demo_tiny_alu_subsys_hier`,
   `demo_tiny_alu_subsys_mc`, `demo_tiny_alu_subsys_asap7`,
-  `demo_cdc_src_sync`, the grouped
+  `demo_wafer_space_chip`, `demo_cdc_src_sync`, the grouped
   `demo_abv` family, `demo_axi_2x2`, and `demo_pulp_platform_axi`).
   Safe to delete when starting a new project, after removing their
   regression/config references. `demo_tiny_alu_subsys_hier` is not a
@@ -92,6 +92,11 @@ pnr/sky130hd/                            # sky130hd hooks: PDN (top-level and bl
 pnr/demo_tiny_alu_subsys_asap7/          # ASAP7 flat P&R from an ORFS platform (read its README first)
 pnr/demo_synth_macro/                    # sky130hd hard macro hardened, then placed in a top by RTL-MP and by a run hook
 pnr/asap7/                               # asap7 hooks: PDN + tap/endcap Tcl
+pnr/demo_wafer_space_chip/               # wafer.space GF180MCU chip, RTL to precheck-clean GDS, per slot and library set (read its README first)
+pnr/gf180mcu/                            # gf180mcu hooks: PDN, wire RC, tracks, taps + seal ring script
+signoff/demo_wafer_space_chip/           # `rb signoff` of the wafer.space chip: KLayout and Magic DRC, LVS, wafer.space precheck
+signoff/gf180mcu/                        # Magic rc file for pdk/gf180mcu + precheck wrapper (WS_PRECHECK)
+verif/demo_wafer_space_chip/             # the chip's counter test on the RTL and the routed netlist (Icarus, reglvl 5000)
 power/demo_tiny_alu_subsys_asap7/        # ASAP7 power on the split-Liberty TT corner, static and post-P&R
 fpga/demo_cdc_open/                      # openXC7 FPGA flow example
 fpv/demo_abv/                            # FPV and ABV examples
@@ -144,6 +149,21 @@ uv run rb nvim-install
 ```
 
 Re-run with `--update` after upgrading `rtl_buddy`. See the [wave / nvim docs](https://rtl-buddy.github.io/rtl_buddy/latest/concepts/wave/#nvim-setup).
+
+## wafer.space Chip Demo
+
+`demo_wafer_space_chip` is wafer.space's GF180MCU example chip (a counter and two SRAMs behind an IO pad ring) taken from RTL to a GDS that wafer.space's precheck accepts. Each run is `demo_wafer_space_chip_<slot>_<set>`: the slot is `0p5x0p5`, `0p5x1`, `1x0p5` or `1x1`, and the set is `5v` (foundry cells, pads and SRAM) or `3v3` (community 3.3 V ones). The same name selects the synthesis, P&R and sign-off run. It needs Yosys, OpenROAD, KLayout, Magic, Netgen and Icarus Verilog, and `WS_PRECHECK` set to a checkout of wafer-space/gf180mcu-precheck for the precheck.
+
+```bash
+./synth/demo_wafer_space_chip/download_pdk.sh
+run=demo_wafer_space_chip_0p5x0p5_5v
+uv run rb --machine synth $run -c synth/demo_wafer_space_chip/synth.yaml
+uv run rb --machine pnr $run -c pnr/demo_wafer_space_chip/pnr.yaml -l 1000 --gds
+(cd signoff/demo_wafer_space_chip && uv run rb --machine signoff $run -l 1000 --dispatch slurm)
+(cd verif/demo_wafer_space_chip && uv run rb --machine test counter_0p5x0p5_5v_rtl counter_0p5x0p5_5v_gl)
+```
+
+Done means: `rb pnr` passes with `gds_status: complete` and the seal ring and fill `added`; `rb signoff` passes, with KLayout DRC, antenna and density clean, LVS clean and both `precheck` and `precheck-cob` passing (Magic DRC is advisory); and both counter tests pass. Read [`pnr/demo_wafer_space_chip/README.md`](pnr/demo_wafer_space_chip/README.md) before changing the demo.
 
 ## rtl_buddy Development Overrides
 

@@ -22,6 +22,9 @@ syntheses:
     platform: "gf180mcu_5v_tt"
     constraints: "chip_top.sdc"
     defines: {SLOT_0P5X0P5: 1}
+    # Flat, so the core's constant outputs reach the pads as constants that P&R
+    # ties off; OpenROAD drops a constant `assign` inside a submodule.
+    tool_overrides: {yosys: {synth_args: "-flatten"}}
     lib-paths:
       - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_5v00.lib"
       - "../../pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_ip_sram/lib/gf180mcu_fd_ip_sram__sram512x8m8wm1__tt_025C_5v00.lib"

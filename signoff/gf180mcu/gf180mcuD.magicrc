@@ -1,0 +1,5 @@
+# Magic rc file for `rb signoff` on the gf180mcu PDK entries (`signoff-tools.magic.rcfile`
+# in ../../root_config.yaml). The PDK's own rc file finds the PDK through PDK_ROOT;
+# this one points PDK_ROOT at the project's pdk/gf180mcu link, then sources it.
+set ::env(PDK_ROOT) [file normalize [file join [file dirname [info script]] ../../pdk/gf180mcu]]
+source $::env(PDK_ROOT)/gf180mcuD/libs.tech/magic/gf180mcuD.magicrc

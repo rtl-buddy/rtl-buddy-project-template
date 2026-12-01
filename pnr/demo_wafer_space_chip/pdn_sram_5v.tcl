@@ -10,7 +10,7 @@
 
 define_pdn_grid \
     -macro \
-    -instances i_chip_core/sram_0 \
+    -instances i_chip_core.sram_0 \
     -name sram_macros_NS \
     -starts_with POWER \
     -halo "10 10"
@@ -48,7 +48,7 @@ add_pdn_stripe \
 
 define_pdn_grid \
     -macro \
-    -instances i_chip_core/sram_1 \
+    -instances i_chip_core.sram_1 \
     -name sram_macros_WE \
     -starts_with POWER \
     -halo "10 10"
