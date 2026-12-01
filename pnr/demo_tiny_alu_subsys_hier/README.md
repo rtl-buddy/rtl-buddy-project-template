@@ -232,10 +232,11 @@ fails before it places any pin, with
 
 The SRAM is rotated 180 degrees, not 90, so that the PDK's macro grid in
 `pnr/sky130hd/pdn.tcl` powers it: `R0`, `R180`, `MX` and `MY` keep its supply
-sides vertical. A 90-degree turn (`R90`, `R270`, `MXR90`, `MYR90`) needs a PDN
-macro grid that reaches the turned power pins, and the shipped sky130hd grid
-cannot do this for the OpenRAM SRAM
-([#143](https://github.com/rtl-buddy/rtl-buddy-project-template/issues/143)).
+sides vertical. A 90-degree turn (`R90`, `R270`, `MXR90`, `MYR90`) is not
+supported on this platform: the turned met4 sides run parallel to the met5
+straps, so no via reaches them. `pnr/sky130hd/pdn.tcl` declares no grid for
+those orientations and stops the run before `pdngen`, naming each turned
+macro.
 To check the supply, read the routed `.odb` back into OpenROAD and run
 `check_power_grid -net VDD` and `-net VSS`.
 

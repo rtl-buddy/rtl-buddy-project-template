@@ -65,30 +65,49 @@ add_pdn_connect -grid {grid} -layers {met1 met4}
 add_pdn_connect -grid {grid} -layers {met4 met5}
 
 ####################################
-# macro grids
+# macro grid
 ####################################
-# Two grids, one per orientation family, because a macro's power pins rotate
-# with it. `-grid_over_boundary` lets the top-level met4/met5 straps run across
-# the macro and drop vias onto its pins, which is how a hard macro — an OpenRAM
-# SRAM or a hardened partition — is tied into the top-level supply. The 2 um
-# halo keeps the via stacks and strap ends off the macro edge. It needs the
-# standard-cell rows cut at least as far around each macro, which tapcell.tcl
-# does: pdngen fails with PDN-0008 when a halo reaches a row the macro does not
-# sit on.
+# One grid, for the orientations that keep a macro's power pins the way its
+# LEF draws them: R0, R180, MX and MY. `-grid_over_boundary` lets the
+# top-level met4/met5 straps run across the macro and drop vias onto its pins,
+# which is how a hard macro — an OpenRAM SRAM or a hardened partition — is
+# tied into the top-level supply. The 2 um halo keeps the via stacks and strap
+# ends off the macro edge. It needs the standard-cell rows cut at least as far
+# around each macro, which tapcell.tcl does: pdngen fails with PDN-0008 when a
+# halo reaches a row the macro does not sit on.
 #
 # This is the half of the hierarchical convention that lives at the top. The
 # other half is the block-level grid above: a block hardened for consumption
 # here must expose its supply on met5, and must not route signals on met5 in a
 # way that would collide with the parent's straps.
-####################################
-# grid for: CORE_macro_grid_1
-####################################
 define_pdn_grid -name {CORE_macro_grid_1} -voltage_domains {CORE} -macro \
   -orient {R0 R180 MX MY} -halo {2.0 2.0 2.0 2.0} -default -grid_over_boundary
 add_pdn_connect -grid {CORE_macro_grid_1} -layers {met4 met5}
+
 ####################################
-# grid for: CORE_macro_grid_2
+# macros turned by 90 degrees: not supported
 ####################################
-define_pdn_grid -name {CORE_macro_grid_2} -voltage_domains {CORE} -macro \
-  -orient {R90 R270 MXR90 MYR90} -halo {2.0 2.0 2.0 2.0} -default -grid_over_boundary
-add_pdn_connect -grid {CORE_macro_grid_2} -layers {met4 met5}
+# Upstream declares a second grid for R90, R270, MXR90 and MYR90 with the same
+# met4/met5 connect. It cannot power the macros this platform is used with.
+# The OpenRAM SRAM's supply ring is met4 on its vertical sides and met3 on its
+# horizontal ones, and a block hardened with pdn_block.tcl exposes vertical
+# met4 straps. Turned by 90 degrees the met4 shapes run parallel to the met5
+# straps, so no met4/met5 via lands on them and `pdngen` fails with PDN-0232
+# and PDN-0233. For the SRAM a met3/met5 connect does not work either: its
+# via stack lands on the macro's met4 obstruction. Without a grid for these
+# orientations `pdngen` finishes and leaves the macro's supply pins
+# unconnected, which only `check_power_grid` reports.
+#
+# So this file stops the run here, before `pdngen`, and names the macros. The
+# flow sources it after macro placement, so every orientation is final.
+set turned_macros {}
+foreach inst [[::ord::get_db_block] getInsts] {
+  if {[[$inst getMaster] isBlock]
+      && [lsearch -exact {R90 R270 MXR90 MYR90} [$inst getOrient]] >= 0} {
+    lappend turned_macros "[$inst getName] ([$inst getOrient])"
+  }
+}
+if {[llength $turned_macros] > 0} {
+  error "pnr/sky130hd/pdn.tcl: the sky130hd power grid cannot power a macro\
+turned by 90 degrees: [join $turned_macros {, }]. Place it R0, R180, MX or MY."
+}
