@@ -585,11 +585,11 @@ cfg-pdks:
     pin-layers:
       horizontal: "Metal3"
       vertical: "Metal2"
-    # The library's synth_exclude.cells and pnr_exclude.cells.
+    # The library's pnr_exclude.cells; its synth_exclude.cells is on the
+    # gf180mcu_5v_tt synth platform.
     dont-use-cells:
       - "gf180mcu_fd_sc_mcu7t5v0__mux2_1"
       - "gf180mcu_fd_sc_mcu7t5v0__oai33_2"
-      - "gf180mcu_fd_sc_mcu7t5v0__sdff*"
     pdn-config: "pnr/gf180mcu/pdn_5v.tcl"
     rcx-rules: "pdk/gf180mcu/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom"
     layer-rc-tcl: "pnr/gf180mcu/setRC.tcl"
@@ -652,12 +652,6 @@ cfg-pdks:
     pin-layers:
       horizontal: "Metal3"
       vertical: "Metal2"
-    dont-use-cells:
-      - "gf180mcu_as_sc_mcu7t3v3__diode_2"
-      - "gf180mcu_as_sc_mcu7t3v3__hcf_7"
-      - "gf180mcu_as_sc_mcu7t3v3__dlxfp_2"
-      - "gf180mcu_as_sc_mcu7t3v3__dlxfn_2"
-      - "gf180mcu_as_sc_mcu7t3v3__dyn_dfxtp_2"
     pdn-config: "pnr/gf180mcu/pdn_3v3.tcl"
     rcx-rules: "pdk/gf180mcu/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom"
     layer-rc-tcl: "pnr/gf180mcu/setRC.tcl"
@@ -718,10 +712,22 @@ cfg-synth-platforms:
   - name: "gf180mcu_5v_tt"
     pdk: "gf180mcu_5v"
     corner: "tt"
+    # The library's synth_exclude.cells.
+    dont-use-cells:
+      - "gf180mcu_fd_sc_mcu7t5v0__sdff*"
 
   - name: "gf180mcu_3v3_tt"
     pdk: "gf180mcu_3v3"
     corner: "tt"
+    # The library's synth_exclude.cells: P&R places the diode for antenna
+    # repair and the clock buffers in the clock tree.
+    dont-use-cells:
+      - "gf180mcu_as_sc_mcu7t3v3__diode_2"
+      - "gf180mcu_as_sc_mcu7t3v3__clkbuff_*"
+      - "gf180mcu_as_sc_mcu7t3v3__hcf_7"
+      - "gf180mcu_as_sc_mcu7t3v3__dlxfp_2"
+      - "gf180mcu_as_sc_mcu7t3v3__dlxfn_2"
+      - "gf180mcu_as_sc_mcu7t3v3__dyn_dfxtp_2"
 
 # P&R platforms — name + PDK + STA corner + P&R-specific knobs.
 # Referenced by `platform:` in pnr.yaml.
