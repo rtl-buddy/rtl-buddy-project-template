@@ -90,6 +90,7 @@ template the supported flows are:
 - **Yosys** (rtl-buddy fork) for synthesis (generic + tech-mapped)
 - **rtl-buddy-cdc** for `rb cdc` clock-domain-crossing lint
 - **OpenROAD** for `rb pnr` (floorplan → P&R → optional GDSII streamout) and `rb power` (static and activity-driven power); KLayout for GDS rendering
+- **KLayout, Magic and Netgen** for `rb signoff` (DRC, antenna, density and LVS) — `demo_wafer_space_chip` also runs wafer.space's precheck as an external check
 - **cocotb** for Python-driven testbenches
 - **Surfer** + WCP for live waveform viewing and headless capture
 - **Coverview** for browser-based coverage dashboards
