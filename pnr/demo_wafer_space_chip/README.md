@@ -43,7 +43,7 @@ export WS_PRECHECK=/path/to/gf180mcu-precheck
 
 ## What done looks like
 
-- `rb pnr` passes with `gds_status: complete`, `gds_seal_ring: added` and `gds_metal_fill: added`.
+- `rb pnr` passes with `gds_status: complete`, `gds_seal_ring: added` and `gds_metal_fill: added`, and its `drt_antennas.rpt` has no `VIOLATED` line. `rb pnr` does not fail on an antenna violation left after repair; the precheck does.
 - `rb signoff` passes: no KLayout DRC, antenna or density violations, LVS clean, and `precheck` and `precheck-cob` exit 0. Magic DRC is advisory, as in wafer.space's own flow; it reports 0 on these runs.
 - The RTL and gate-level counter tests pass.
 

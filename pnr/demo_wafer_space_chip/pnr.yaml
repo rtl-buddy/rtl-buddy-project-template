@@ -257,6 +257,8 @@ runs:
     desc: "wafer.space example chip, slot 0p5x1, community 3.3 V library set"
     synth: "demo_wafer_space_chip_0p5x1_3v3"
     floorplan: *fp_0p5x1
+    # Without it one pad's tie net keeps a Metal2 antenna violation after repair.
+    routing-layer-adjustment: 0.1
 
   - <<: *chip_5v
     name: "demo_wafer_space_chip_1x0p5_5v"
