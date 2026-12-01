@@ -118,15 +118,15 @@ containing `root_config.yaml`):
 ### Option B — system install via Yosys's plugin dir
 
 ```bash
-sudo cmake --install build
+cmake --install build
 ```
 
-This copies `slang.so` into `$(yosys-config --datdir)/plugins/`
-(typically `/usr/local/share/yosys/plugins/slang.so`). Then in
-`root_config.yaml`:
+This copies `slang.so` into `$(yosys-config --datdir)/plugins/` — with
+the `~/.local` Yosys install above, `~/.local/share/yosys/plugins/slang.so`.
+Then in `root_config.yaml`, with the path written out in full:
 
 ```yaml
-      plugin-path: "/usr/local/share/yosys/plugins/slang.so"
+      plugin-path: "/Users/<you>/.local/share/yosys/plugins/slang.so"
 ```
 
 The plugin path is still required even with a system install — Yosys
@@ -154,9 +154,8 @@ End-to-end smoke through `rb synth` against this template's tiny ALU:
 
 ```bash
 uv run rb synth demo_tiny_alu_synth_generic -c synth/demo_tiny_alu/synth.yaml
-# Expected: PASS, ~274 gates (vs ~287 with the default verilog frontend —
-# slight difference is expected from slang's eager vs yosys's lazy
-# elaboration on the same RTL).
+# Expected: PASS, ~311 gates (vs ~306 with the default verilog frontend —
+# the two frontends elaborate the same RTL slightly differently).
 ```
 
 End-to-end smoke through `rb fpv` (requires the rtl-buddy fork's
@@ -165,7 +164,7 @@ End-to-end smoke through `rb fpv` (requires the rtl-buddy fork's
 ```bash
 cd fpv/demo_abv/demo_abv_features
 uv run rb fpv demo_abv_features_vacuity
-# Expected: PASS, COI: 100% (13/13), Vacuity: 1/2 vacuous.
+# Expected: PASS, COI: 92% (11/12), Vacuity: 1/2 vacuous.
 # The 1/2-vacuous signal comes from the deliberately-vacuous `1'b0 |-> …`
 # property in demo_abv_features_props_slang.sv. If you see
 # `unsupported SVA feature`, the plugin is not loaded (Yosys's built-in
@@ -182,9 +181,10 @@ uv run rb fpv demo_abv_features_vacuity
   Yosys headers from the build environment. If you upgrade Yosys, you
   need to rebuild yosys-slang from a clean `build/` too. Mismatched ABI
   manifests as a load-time symbol error.
-- `cmake --install build` requires `sudo` because it writes to
-  `/usr/local/share/yosys/plugins/`. Skip it if you prefer the build-tree
-  path approach (Option A).
+- `cmake --install build` writes to the plugin directory of the Yosys
+  the plugin was configured against, and needs `sudo` only if that Yosys
+  is installed in a root-owned prefix such as `/usr/local`. Skip it if
+  you prefer the build-tree path approach (Option A).
 - The cdc side (`rb cdc` with `frontend: "slang"` on a `cdc.yaml`
   analysis) does **not** use this plugin. `rb cdc` invokes
   `rtl-buddy-cdc lint --frontend slang`, which uses pyslang directly

@@ -67,7 +67,7 @@ printf 'puts "tcl [info patchlevel]"\n' > /tmp/tcl-check.tcl && yosys -q -c /tmp
 ```
 
 `rtl_buddy synth -c synth/demo_tiny_alu/synth.yaml` should now elaborate and
-synthesize the sandbox ALU (~287 gates tech-independent).
+synthesize the sandbox ALU (~306 gates tech-independent).
 
 ## Notes
 
