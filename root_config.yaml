@@ -545,6 +545,222 @@ cfg-pdks:
     # Inserts the TAPCELL_ASAP7_75t_R taps and row endcaps.
     tapcell-tcl: "pnr/asap7/tapcell.tcl"
 
+  # GlobalFoundries GF180MCU (open_pdks gf180mcuD), the process wafer.space
+  # runs. Two library sets, each an entry: the foundry 5 V set and the
+  # community 3.3 V set, whose pads keep the IO supplies apart from the
+  # core's. Values follow the PDK's own libs.tech/librelane configuration.
+  # Fetch the PDK with `synth/demo_wafer_space_chip/download_pdk.sh`. Used by
+  # synth|pnr/demo_wafer_space_chip/.
+  #
+  # Pad Liberty, the SRAMs and the wafer.space ID cells come from the runs'
+  # lib-paths / lef-paths / gds-paths; the pads' LEF and GDS are here, with
+  # the pad ring that places them.
+  - name: "gf180mcu_5v"
+    site: "GF018hv5v_mcu_sc7"
+    corners:
+      tt: "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib"
+    tech-lef: "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef"
+    macro-lef:
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lef/gf180mcu_fd_sc_mcu7t5v0.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__asig_5p0.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__bi_24t.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__bi_t.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__brk2.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__brk5.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__cor.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__dvdd.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__dvss.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill1.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill5.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill10.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fillnc.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__in_c.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__in_s.lef"
+    # The foundry pad GDS before the ef one, which references its cells.
+    cell-gds:
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/gds/gf180mcu_fd_sc_mcu7t5v0.gds"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_ef_io.gds"
+    klayout-tech: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+    klayout-props: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp"
+    tie-hi: "gf180mcu_fd_sc_mcu7t5v0__tieh/Z"
+    tie-lo: "gf180mcu_fd_sc_mcu7t5v0__tiel/ZN"
+    fill-cells:
+      - "gf180mcu_fd_sc_mcu7t5v0__fillcap_*"
+      - "gf180mcu_fd_sc_mcu7t5v0__fill_*"
+    pin-layers:
+      horizontal: "Metal3"
+      vertical: "Metal2"
+    # The library's pnr_exclude.cells; its synth_exclude.cells is on the
+    # gf180mcu_5v_tt synth platform.
+    dont-use-cells:
+      - "gf180mcu_fd_sc_mcu7t5v0__mux2_1"
+      - "gf180mcu_fd_sc_mcu7t5v0__oai33_2"
+    pdn-config: "pnr/gf180mcu/pdn_5v.tcl"
+    rcx-rules: "pdk/gf180mcu/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom"
+    layer-rc-tcl: "pnr/gf180mcu/setRC.tcl"
+    tracks-tcl: "pnr/gf180mcu/tracks.tcl"
+    tapcell-tcl: "pnr/gf180mcu/tapcell_5v.tcl"
+    # The pad ring: ICeWall's pad sites (absent from the technology LEF, so
+    # declared here), the corner and pad fill cells, the pad pin that is each
+    # top-level port's bond terminal, and the 26 um from the die edge that the
+    # seal ring takes. Gaps between pads are whole microns.
+    pad-ring:
+      io-site: "GF_IO_Site"
+      corner-site: "GF_COR_Site"
+      fake-sites:
+        GF_IO_Site: [0.1, 355]
+        GF_COR_Site: [355, 355]
+      corner: "gf180mcu_fd_io__cor"
+      fill-cells:
+        - "gf180mcu_fd_io__fill10"
+        - "gf180mcu_fd_io__fill5"
+        - "gf180mcu_fd_io__fill1"
+        - "gf180mcu_fd_io__fillnc"
+      bond-terminals:
+        - "gf180mcu_fd_io__asig_5p0/ASIG5V"
+        - "gf180mcu_fd_io__bi_24t/PAD"
+        - "gf180mcu_fd_io__bi_t/PAD"
+        - "gf180mcu_fd_io__in_c/PAD"
+        - "gf180mcu_fd_io__in_s/PAD"
+        - "gf180mcu_fd_io__dvss/DVSS"
+        - "gf180mcu_fd_io__dvdd/DVDD"
+      edge-spacing: 26
+      spacing-step: 1
+    klayout-layer-map: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map"
+    seal-ring:
+      script: "pnr/gf180mcu/sealring.py"
+    # Metal2 cannot reach the minimum density, so its fill ignores the active
+    # metal on Metal1 and Metal3 (DM.4 to DM.7).
+    metal-fill:
+      script: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/scripts/fill_all.rb"
+      defines:
+        Metal2_ignore_active: true
+    # `rb signoff`: KLayout DRC, antenna and density with the decks and options the
+    # wafer.space precheck uses, Magic DRC, and LVS of the whole chip, pads and SRAMs
+    # included.
+    signoff-tools:
+      env:
+        PDK: "gf180mcuD"
+      klayout: &gf180mcu_klayout_decks
+        drc:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "all,-antenna,-density,-cup"}
+          cpus-define: threads
+        antenna:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "antenna"}
+          cpus-define: threads
+        density:
+          runset: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+          defines: {variant: "gf180mcuD", decks: "density"}
+          cpus-define: threads
+      # The PDK's rc file finds the PDK through PDK_ROOT; this one sets it to pdk/gf180mcu.
+      # flatglob is the precheck's list: the pads' contacts and the SRAMs' cells
+      # are checked flat.
+      magic: &gf180mcu_magic
+        rcfile: "signoff/gf180mcu/gf180mcuD.magicrc"
+        flatglob: ["*_CDNS_*", "COMP_FILL", "COMP_fill_cell", "POLY2_FILL", "Poly2_fill_cell", "*$$*", "M1_N*", "M1_P*", "M2_M1*", "M3_M2*", "nmos_5p0*", "nmos_1p2*", "pmos_5p0*", "pmos_1p2*", "via1_*", "ypass_gate*", "G_ring_*", "dcap_103*", "din_*", "mux821_*", "rdummy_*", "pmoscap_*", "xdec_*", "ypredec*", "xpredec*", "prexdec_*", "xdec8_*", "xdec16_*", "xdec32_*", "sa_*"]
+      # The SRAM's SPICE names its transistors pfet_06v0 and nfet_06v0, which
+      # extraction never produces, so LVS takes the SRAM as a black box from its LEF.
+      lvs:
+        setup: "pdk/gf180mcu/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl"
+        spice:
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice"
+        abstract-cells: ["^gf180mcu_fd_ip_sram__"]
+    # Cell models for the gate-level models in design/demo_wafer_space_chip/models.yaml.
+    sim-models:
+      files:
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/primitives.v"
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog/gf180mcu_fd_sc_mcu7t5v0.v"
+      defines: {FUNCTIONAL: null}
+      power-defines: {USE_POWER_PINS: null}
+
+  - name: "gf180mcu_3v3"
+    site: "unithd"
+    corners:
+      tt: "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/lib/gf180mcu_as_sc_mcu7t3v3__tt_025C_3v30.lib"
+    tech-lef: "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/techlef/gf180mcu_as_sc_mcu7t3v3__nom.tlef"
+    macro-lef:
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/lef/gf180mcu_as_sc_mcu7t3v3.lef"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_io/lef/gf180mcu_ocd_io.lef"
+    cell-gds:
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/gds/gf180mcu_as_sc_mcu7t3v3.gds"
+      - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_io/gds/gf180mcu_ocd_io.gds"
+    klayout-tech: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyt"
+    klayout-props: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp"
+    tie-hi: "gf180mcu_as_sc_mcu7t3v3__tieh_4/ONE"
+    tie-lo: "gf180mcu_as_sc_mcu7t3v3__tiel_4/ZERO"
+    fill-cells:
+      - "gf180mcu_as_sc_mcu7t3v3__fillcap_*"
+      - "gf180mcu_as_sc_mcu7t3v3__fill_*"
+    pin-layers:
+      horizontal: "Metal3"
+      vertical: "Metal2"
+    pdn-config: "pnr/gf180mcu/pdn_3v3.tcl"
+    rcx-rules: "pdk/gf180mcu/gf180mcuD/libs.tech/librelane/rules.openrcx.gf180mcuD.nom"
+    layer-rc-tcl: "pnr/gf180mcu/setRC.tcl"
+    tracks-tcl: "pnr/gf180mcu/tracks.tcl"
+    tapcell-tcl: "pnr/gf180mcu/tapcell_3v3.tcl"
+    # The pad ring: ICeWall's pad sites (absent from the technology LEF, so
+    # declared here), the corner and pad fill cells, the pad pin that is each
+    # top-level port's bond terminal, and the 26 um from the die edge that the
+    # seal ring takes. Gaps between pads are whole microns.
+    pad-ring:
+      io-site: "GF_IO_Site"
+      corner-site: "GF_COR_Site"
+      fake-sites:
+        GF_IO_Site: [0.1, 355]
+        GF_COR_Site: [355, 355]
+      corner: "gf180mcu_ocd_io__cor"
+      fill-cells:
+        - "gf180mcu_ocd_io__fill10"
+        - "gf180mcu_ocd_io__fill5"
+        - "gf180mcu_ocd_io__fill1"
+        - "gf180mcu_ocd_io__fillnc"
+      bond-terminals:
+        - "gf180mcu_ocd_io__asig_5p0/ASIG5V"
+        - "gf180mcu_ocd_io__bi_24t/PAD"
+        - "gf180mcu_ocd_io__bi_t/PAD"
+        - "gf180mcu_ocd_io__in_c/PAD"
+        - "gf180mcu_ocd_io__in_s/PAD"
+        - "gf180mcu_ocd_io__dvss/DVSS"
+        - "gf180mcu_ocd_io__dvdd/DVDD"
+        - "gf180mcu_ocd_io__vss/VSS"
+        - "gf180mcu_ocd_io__vdd/VDD"
+      edge-spacing: 26
+      spacing-step: 1
+    klayout-layer-map: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/gf180mcu.map"
+    seal-ring:
+      script: "pnr/gf180mcu/sealring.py"
+    # Metal2 cannot reach the minimum density, so its fill ignores the active
+    # metal on Metal1 and Metal3 (DM.4 to DM.7).
+    metal-fill:
+      script: "pdk/gf180mcu/gf180mcuD/libs.tech/klayout/tech/scripts/fill_all.rb"
+      defines:
+        Metal2_ignore_active: true
+    # `rb signoff`: KLayout DRC, antenna and density with the decks and options the
+    # wafer.space precheck uses, Magic DRC, and LVS of the whole chip, pads and SRAMs
+    # included.
+    signoff-tools:
+      env:
+        PDK: "gf180mcuD"
+      klayout: *gf180mcu_klayout_decks
+      magic: *gf180mcu_magic
+      lvs:
+        setup: "pdk/gf180mcu/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl"
+        spice:
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/spice/gf180mcu_as_sc_mcu7t3v3.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_io/spice/gf180mcu_ocd_io.spice"
+          - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_ocd_ip_sram/spice/gf180mcu_ocd_ip_sram__sram512x8m8wm1.spice"
+    # Cell models for the gate-level models in design/demo_wafer_space_chip/models.yaml.
+    sim-models:
+      files:
+        - "pdk/gf180mcu/gf180mcuD/libs.ref/gf180mcu_as_sc_mcu7t3v3/verilog/gf180mcu_as_sc_mcu7t3v3.v"
+      defines: {FUNCTIONAL: null}
+      power-defines: {USE_POWER_PINS: null}
+
 # Synth platforms — name + PDK + corner. Referenced by `platform:` in synth.yaml.
 cfg-synth-platforms:
   - name: "nangate45_typ"
@@ -558,6 +774,26 @@ cfg-synth-platforms:
   - name: "asap7_tt"
     pdk: "asap7"
     corner: "tt"
+
+  - name: "gf180mcu_5v_tt"
+    pdk: "gf180mcu_5v"
+    corner: "tt"
+    # The library's synth_exclude.cells.
+    dont-use-cells:
+      - "gf180mcu_fd_sc_mcu7t5v0__sdff*"
+
+  - name: "gf180mcu_3v3_tt"
+    pdk: "gf180mcu_3v3"
+    corner: "tt"
+    # The library's synth_exclude.cells: P&R places the diode for antenna
+    # repair and the clock buffers in the clock tree.
+    dont-use-cells:
+      - "gf180mcu_as_sc_mcu7t3v3__diode_2"
+      - "gf180mcu_as_sc_mcu7t3v3__clkbuff_*"
+      - "gf180mcu_as_sc_mcu7t3v3__hcf_7"
+      - "gf180mcu_as_sc_mcu7t3v3__dlxfp_2"
+      - "gf180mcu_as_sc_mcu7t3v3__dlxfn_2"
+      - "gf180mcu_as_sc_mcu7t3v3__dyn_dfxtp_2"
 
 # P&R platforms — name + PDK + STA corner + P&R-specific knobs.
 # Referenced by `platform:` in pnr.yaml.
@@ -660,6 +896,37 @@ cfg-pnr-platforms:
   - <<: *asap7_tt
     name: "asap7_tt_no_cts_setup_repair"
     post-cts-setup-repair: false
+
+  # GF180MCU at TT, one per library set. Routing layers, CTS buffers and
+  # placement density follow the PDK's libs.tech/librelane configuration and
+  # wafer.space's chip template, whose sparse core places at 35 %.
+  - name: "gf180mcu_5v_tt"
+    pdk: "gf180mcu_5v"
+    corner: "tt"
+    cts-buffer:
+      - "gf180mcu_fd_sc_mcu7t5v0__clkbuf_2"
+      - "gf180mcu_fd_sc_mcu7t5v0__clkbuf_4"
+      - "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
+    cts-root-buffer: "gf180mcu_fd_sc_mcu7t5v0__clkbuf_16"
+    routing-layers:
+      signal: "Metal2-Metal5"
+      clock: "Metal2-Metal5"
+    placement:
+      density: 0.35
+
+  - name: "gf180mcu_3v3_tt"
+    pdk: "gf180mcu_3v3"
+    corner: "tt"
+    cts-buffer:
+      - "gf180mcu_as_sc_mcu7t3v3__clkbuff_4"
+      - "gf180mcu_as_sc_mcu7t3v3__clkbuff_8"
+      - "gf180mcu_as_sc_mcu7t3v3__clkbuff_12"
+    cts-root-buffer: "gf180mcu_as_sc_mcu7t3v3__clkbuff_12"
+    routing-layers:
+      signal: "Metal2-Metal5"
+      clock: "Metal2-Metal5"
+    placement:
+      density: 0.35
 # End synth / pnr configuration
 
 # Power analysis tool defaults — `tool:` in power.yaml selects the entry.

@@ -19,7 +19,9 @@ rtl-buddy-filetype: reg_config
 #   reglvl 5000  — needs downloaded collateral that no CI job fetches
 #                  (hist_replay_sram binds the OpenRAM behavioural model that
 #                  synth/demo_tiny_alu_subsys_hier/download_pdk.sh pulls into
-#                  the gitignored pdk/). Run it by hand after downloading.
+#                  the gitignored pdk/; demo_wafer_space_chip needs the gf180mcu
+#                  PDK, and its gate-level tests a routed netlist). Run it by
+#                  hand after downloading.
 test-configs:
   - "verif/apb/tests.yaml"
   - "verif/ip_cdc_sync/tests.yaml"
@@ -34,3 +36,4 @@ test-configs:
   - "verif/demo_pulp_platform_axi/tests.yaml"
   - "verif/demo_abv/demo_abv_features/tests.yaml"
   - "verif/demo_axi_2x2/tests.yaml"
+  - "verif/demo_wafer_space_chip/tests.yaml"

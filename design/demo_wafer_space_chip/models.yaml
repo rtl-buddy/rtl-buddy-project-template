@@ -1,0 +1,51 @@
+rtl-buddy-filetype: model_config
+
+# The wafer.space example chip: pad ring, two SRAMs, a counter core and the
+# wafer.space ID cells. One model per library set; the slot is a synthesis
+# define (see ../../synth/demo_wafer_space_chip/synth.yaml).
+models:
+  - name: "demo_wafer_space_chip_5v"
+    desc: "wafer.space example chip, foundry 5 V pads and SRAMs"
+    filelist: ["-F demo_wafer_space_chip_5v.f"]
+    top: "chip_top"
+
+  - name: "demo_wafer_space_chip_3v3"
+    desc: "wafer.space example chip, community 3.3 V pads and SRAMs, separate IO supplies"
+    filelist: ["-F demo_wafer_space_chip_3v3.f"]
+    top: "chip_top"
+    graph: false
+
+  # Simulation models of the 0p5x0p5 slot, for verif/demo_wafer_space_chip/:
+  # the RTL with the pads', SRAMs' and ID cells' simulation models, and the
+  # routed netlist of the P&R run of the same name, with supply pins.
+  - name: "demo_wafer_space_chip_0p5x0p5_5v_rtl"
+    desc: "wafer.space example chip RTL, slot 0p5x0p5, 5 V library set, with simulation models"
+    filelist: ["+define+SLOT_0P5X0P5", "-F demo_wafer_space_chip_5v_sim.f", "chip_top.sv", "chip_core.sv"]
+    top: "chip_top"
+    graph: false
+
+  - name: "demo_wafer_space_chip_0p5x0p5_5v_gl"
+    desc: "wafer.space example chip routed netlist, slot 0p5x0p5, 5 V library set"
+    filelist: ["-F demo_wafer_space_chip_5v_sim.f"]
+    top: "chip_top"
+    graph: false
+    netlist:
+      pnr: "demo_wafer_space_chip_0p5x0p5_5v"
+      config: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+      power-pins: true
+
+  - name: "demo_wafer_space_chip_0p5x0p5_3v3_rtl"
+    desc: "wafer.space example chip RTL, slot 0p5x0p5, 3.3 V library set, with simulation models"
+    filelist: ["+define+SLOT_0P5X0P5", "-F demo_wafer_space_chip_3v3_sim.f", "chip_top.sv", "chip_core.sv"]
+    top: "chip_top"
+    graph: false
+
+  - name: "demo_wafer_space_chip_0p5x0p5_3v3_gl"
+    desc: "wafer.space example chip routed netlist, slot 0p5x0p5, 3.3 V library set"
+    filelist: ["-F demo_wafer_space_chip_3v3_sim.f"]
+    top: "chip_top"
+    graph: false
+    netlist:
+      pnr: "demo_wafer_space_chip_0p5x0p5_3v3"
+      config: "../../pnr/demo_wafer_space_chip/pnr.yaml"
+      power-pins: true

@@ -1,0 +1,48 @@
+rtl-buddy-filetype: test_config
+
+# The wafer.space example chip's counter test (test_chip_top.py, from
+# wafer.space's template) on the 0p5x0p5 slot: on the RTL and on the routed
+# netlist of each library set, with the pads' and SRAMs' simulation models.
+# The PDK's cell models use user-defined primitives, so the suite runs on Icarus.
+#
+# Every test is reglvl 5000: each needs the PDK from
+# `./synth/demo_wafer_space_chip/download_pdk.sh`, and the gate-level tests
+# need `rb synth` and `rb pnr` of their run first. See
+# ../../pnr/demo_wafer_space_chip/README.md.
+builder: icarus
+
+testbenches:
+  - name: "tb_chip_top"
+    filelist: []
+    toplevel: chip_top
+    cocotb:
+      module: test_chip_top
+
+tests:
+  - name: "counter_0p5x0p5_5v_rtl"
+    desc: "Counter through the pads, RTL, 5 V library set"
+    reglvl: 5000
+    model: "demo_wafer_space_chip_0p5x0p5_5v_rtl"
+    model_path: "../../design/demo_wafer_space_chip/models.yaml"
+    testbench: "tb_chip_top"
+
+  - name: "counter_0p5x0p5_5v_gl"
+    desc: "Counter through the pads, routed netlist, 5 V library set"
+    reglvl: 5000
+    model: "demo_wafer_space_chip_0p5x0p5_5v_gl"
+    model_path: "../../design/demo_wafer_space_chip/models.yaml"
+    testbench: "tb_chip_top"
+
+  - name: "counter_0p5x0p5_3v3_rtl"
+    desc: "Counter through the pads, RTL, 3.3 V library set"
+    reglvl: 5000
+    model: "demo_wafer_space_chip_0p5x0p5_3v3_rtl"
+    model_path: "../../design/demo_wafer_space_chip/models.yaml"
+    testbench: "tb_chip_top"
+
+  - name: "counter_0p5x0p5_3v3_gl"
+    desc: "Counter through the pads, routed netlist, 3.3 V library set"
+    reglvl: 5000
+    model: "demo_wafer_space_chip_0p5x0p5_3v3_gl"
+    model_path: "../../design/demo_wafer_space_chip/models.yaml"
+    testbench: "tb_chip_top"
