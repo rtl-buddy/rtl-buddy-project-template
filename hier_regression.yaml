@@ -1,0 +1,3 @@
+# Suites rendered by `rb hier-regression`.
+rtl-buddy-filetype: hier_reg_config
+hier-configs: ["design/hier.yaml"]

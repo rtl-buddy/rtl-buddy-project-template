@@ -148,6 +148,7 @@ uv run rb skill install --project
 ├── regression.yaml         # top-level sim regression list
 ├── synth_regression.yaml   # top-level synth regression list
 ├── fpv_regression.yaml     # top-level FPV regression list
+├── hier_regression.yaml    # hierarchy views rendered by rb hier-regression
 ├── design/
 │   ├── apb/                # base IP — APB4 SV interface
 │   ├── common/             # base IP — CDC primitives + ip_async_fifo
@@ -235,6 +236,9 @@ uv run rb spec check-coverage
 uv run rb elab demo_tiny_alu -c design/demo_tiny_alu/models.yaml
 uv run rb elab-regression -c elab_regression.yaml -l 1
 
+# Hierarchy views     — render every view in design/hier.yaml through level 1
+uv run rb hier-regression -l 1
+
 # Sim regression      — full suite (sanity tier + the reglvl-1000 deferred tier)
 uv run rb regression -c regression.yaml -l 1000
 
@@ -310,6 +314,33 @@ second per-model configuration file.
 uv run rb elab demo_tiny_alu -c design/demo_tiny_alu/models.yaml
 uv run rb elab demo_tiny_alu --profile smoke -c design/demo_tiny_alu/models.yaml
 uv run rb --machine elab-regression -c elab_regression.yaml -l 1
+```
+
+---
+
+## Hierarchy Views — `rb hier-regression`
+
+Renders a checked list of hierarchy views with one command and one exit code,
+so CI catches a design that no longer parses into a hierarchy.
+
+### How it is wired
+
+- **Views**: [`design/hier.yaml`](design/hier.yaml) lists views. Each is one
+  `rb hier` render written down: a model plus `format`, `block_diagram`,
+  `params`, and the other render options.
+- **Regression manifest**: [`hier_regression.yaml`](hier_regression.yaml)
+  lists the `hier.yaml` files. `rb hier-regression` finds it at the project
+  root and applies normal regression-level filtering.
+- **Verdict**: a view passes when the renderer exits 0 and writes a non-empty
+  file. A failing view does not stop the others; any failure exits 1.
+- **Outputs**: each view writes `hier.f`, `hier.log`, and its render below
+  `design/artefacts/hier-regression/<view>/`.
+
+### Try it
+
+```bash
+uv run rb hier-regression                 # level-0 views
+uv run rb --machine hier-regression -l 1  # adds the block diagram
 ```
 
 ---

@@ -1,0 +1,34 @@
+# Hierarchy views rendered by `rb hier-regression` (see ../hier_regression.yaml).
+# Each view is one `rb hier` render with its options written down, so CI
+# checks every listed design still parses and elaborates into a hierarchy.
+# Renders land in design/artefacts/hier-regression/<name>/.
+rtl-buddy-filetype: hier_config
+
+views:
+  - name: "tiny_alu_subsys_tree"
+    desc: "ALU subsystem hierarchy as an indented tree"
+    model: "demo_tiny_alu_subsys_top"
+    model_path: "demo_tiny_alu_subsys/models.yaml"
+
+  - name: "tiny_alu_subsys_json"
+    desc: "ALU subsystem hierarchy as JSON for scripts"
+    model: "demo_tiny_alu_subsys_top"
+    model_path: "demo_tiny_alu_subsys/models.yaml"
+    format: "json"
+
+  - name: "axi_2x2_mermaid"
+    desc: "AXI 2x2 crossbar hierarchy as a Mermaid diagram"
+    model: "axi_2x2"
+    model_path: "demo_axi_2x2/models.yaml"
+    format: "mermaid"
+
+  # Higher level: only rendered with `-l 1` or above.
+  - name: "tiny_alu_subsys_block_diagram"
+    desc: "ALU subsystem block diagram without parameter rows"
+    model: "demo_tiny_alu_subsys_top"
+    model_path: "demo_tiny_alu_subsys/models.yaml"
+    format: "dot"
+    block_diagram: true
+    params: "none"
+    prune_flags: true
+    reglvl: 1
