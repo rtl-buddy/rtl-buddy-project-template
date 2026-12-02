@@ -102,7 +102,7 @@ template the supported flows are:
 External prerequisites:
 
 - `uv`, Python 3.11
-- A simulator on `PATH` — Verilator (open-source), xezim (open-source; `cargo install --git https://github.com/aionhw/xezim --tag 0.11.3 --locked`, needs Rust 1.92 or newer, see [`.github/workflows/xezim.yml`](.github/workflows/xezim.yml)), and/or VCS
+- A simulator on `PATH` — Verilator (open-source; [rtl-buddy-tools](https://github.com/rtl-buddy/rtl-buddy-tools) builds it at a pinned revision, `make verilator`), xezim (open-source; `cargo install --git https://github.com/aionhw/xezim --tag 0.11.3 --locked`, needs Rust 1.92 or newer, see [`.github/workflows/xezim.yml`](.github/workflows/xezim.yml)), and/or VCS
 - `lcov` for LCOV/HTML coverage export — `brew install lcov` on macOS; `apt-get install lcov` on Debian/Ubuntu (needed for the `--coverage-html` step of `rb -M cov regression`)
 - `coverview` (Antmicro) for the Coverview package path — see [`coverview.md`](coverview.md)
 - Verible — deployed by [rtl-buddy-tools](https://github.com/rtl-buddy/rtl-buddy-tools) (`make verible`: bazel source build on macOS, prebuilt static release binary on Linux — one pinned version everywhere; optional, for `rb verible …`)
