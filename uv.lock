@@ -941,7 +941,7 @@ wheels = [
 
 [[package]]
 name = "rtl-buddy"
-version = "8.12.0"
+version = "8.16.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -953,9 +953,9 @@ dependencies = [
     { name = "typer" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/4f/c1cce35ec930cdb99179300d5d971b482d0ac365ac61e678fc5b0eadf872/rtl_buddy-8.12.0.tar.gz", hash = "sha256:32669261ecc8b98607046045c353c555dbd318ea2cd085600a76dd8bdaa08bea", size = 1736448, upload-time = "2026-12-02T07:19:45.634Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f8/70/8c7cb8c68928f4a2b9e0fd66b62d49f45344c4d6b4da1b7b49710ec90d77/rtl_buddy-8.16.1.tar.gz", hash = "sha256:fff2388e9516dbaf8890eb2669b3c59867074d0607188eff9c5665393c7faaef", size = 1738786, upload-time = "2026-12-09T08:28:26.235Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/44/89/67e4a1209e5716d9cfc3df49c859ccaaa39ae1910df54990bc0ab2d86596/rtl_buddy-8.12.0-py3-none-any.whl", hash = "sha256:cdbd51430dfbf546be3ae497bf40d7797b0221be305344d288312c22acebd8d9", size = 1936389, upload-time = "2026-12-02T07:19:44.072Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/25/c78515153317e62e9f059e482caaa24d43605ec1c0da3dee13997ba6ac87/rtl_buddy-8.16.1-py3-none-any.whl", hash = "sha256:44145d25beeea95275f947c9df8a2ff9612ae263c7015845b1d55eb40c2acbb3", size = 1948858, upload-time = "2026-12-09T08:28:24.147Z" },
 ]
 
 [package.optional-dependencies]
@@ -1033,7 +1033,7 @@ requires-dist = [
     { name = "peakrdl", git = "https://github.com/rtl-buddy/PeakRDL.git?subdirectory=peakrdl" },
     { name = "peakrdl-regblock", git = "https://github.com/rtl-buddy/PeakRDL-regblock.git" },
     { name = "pytest", specifier = "==8.4.2" },
-    { name = "rtl-buddy", extras = ["elab", "graph-extract"], specifier = "==8.12.0" },
+    { name = "rtl-buddy", extras = ["elab", "graph-extract"], specifier = "==8.16.1" },
     { name = "rtl-buddy-axi-profiler", extras = ["notebook"], git = "https://github.com/rtl-buddy/rtl-buddy-axi-profiler.git" },
     { name = "rtl-buddy-cdc", extras = ["slang"], git = "https://github.com/rtl-buddy/rtl-buddy-cdc.git?tag=v0.8.1" },
     { name = "rtl-buddy-xeno", extras = ["verible", "slang"] },
